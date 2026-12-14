@@ -142,7 +142,7 @@ export function PartDetailDrawer({
           </button>
         </div>
 
-        {loading ? <LoadingPanel label={`Loading ${partId} telemetry, stock, and RAG notes...`} /> : null}
+        {loading ? <LoadingPanel label={`Loading ${partId} details...`} /> : null}
 
         {error ? (
           <ErrorPanel
@@ -193,11 +193,11 @@ export function PartDetailDrawer({
                   {formatPercent(data.recommendation.shortage_probability)}
                 </div>
                 <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                  Monte Carlo N=2000 model
+                  Checked 2,000 test runs
                 </div>
               </div>
               <div>
-                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Days of cover</div>
+                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">How long stock lasts</div>
                 <div className="figure-display text-[length:var(--text-lg)] text-[var(--color-ink)]">
                   {data.recommendation.days_of_cover != null
                     ? `${formatNumber(data.recommendation.days_of_cover, 1)} d`
@@ -205,14 +205,14 @@ export function PartDetailDrawer({
                 </div>
               </div>
               <div>
-                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Lead-time gap</div>
+                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Delivery gap</div>
                 <div className="figure-display text-[length:var(--text-lg)] text-[var(--color-ink)]">
                   {data.recommendation.lead_time_gap != null
                     ? `${formatNumber(data.recommendation.lead_time_gap, 1)} d`
                     : 'N/A'}
                 </div>
                 <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                  Negative means projected shortfall
+                  Below zero means stock may run out first
                 </div>
               </div>
               <div>
@@ -230,11 +230,11 @@ export function PartDetailDrawer({
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
-                onClick={() => onAskAI(`Why is ${partId} (${data.part.part_name}) ranked ${data.recommendation.tier} and what are the citations?`, partId)}
+                onClick={() => onAskAI(`Why is ${partId} (${data.part.part_name}) marked '${data.recommendation.tier}'?`, partId)}
                 className="btn-primary"
               >
                 <Bot className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Ask AI why</span>
+                <span>Ask why</span>
               </button>
               <button
                 type="button"
@@ -242,7 +242,7 @@ export function PartDetailDrawer({
                 className="btn-secondary whitespace-nowrap"
               >
                 <FlaskConical className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Simulate delay</span>
+                <span>Test a delay</span>
               </button>
             </div>
 
@@ -250,7 +250,7 @@ export function PartDetailDrawer({
             {data.recommendation.reasons.length > 0 || data.recommendation.data_quality_warnings.length > 0 ? (
               <section className="space-y-2 pt-4 border-t border-[var(--color-rule)]">
                 <h3 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-                  Planner reasoning and data warnings
+                  Why this suggestion?
                 </h3>
                 <ul className="space-y-1.5 text-[length:var(--text-sm)] text-[var(--color-ink-2)] list-disc pl-5">
                   {data.recommendation.reasons.map((r, i) => (
@@ -270,10 +270,10 @@ export function PartDetailDrawer({
             <section className="space-y-2 pt-4 border-t border-[var(--color-rule)] min-w-0">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-                  Projected stock vs. lead-time horizon
+                  Will stock last until delivery?
                 </h3>
                 <span className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                  Units over upcoming days
+                  Parts left each coming day
                 </span>
               </div>
               <div className="h-52 w-full min-w-0">
