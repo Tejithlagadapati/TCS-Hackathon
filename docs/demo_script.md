@@ -8,7 +8,7 @@
 ## Pre-Demo Check
 
 1. Start the full stack in one command (`.\scripts\run_app.ps1`) or two terminals (`uvicorn api.main:app --port 8000` and `npm --prefix frontend run dev -- --port 5173`).
-2. Confirm top bar displays `AS_OF_DATE: 2015-10-31`, the synthetic supply-layer provenance banner, and AI Copilot status (`Gemini` if `GEMINI_API_KEY` is set in `.env`, or `Offline` deterministic mode).
+2. Confirm top bar displays `AS_OF_DATE: 2015-10-31`, the synthetic supply-layer provenance banner, and the AI Planning Copilot status (`Live model` if `GEMINI_API_KEY` is set in `.env`, `Offline answers` deterministic mode otherwise, or `Out of scope` on off-topic queries).
 3. Keep Swagger UI (`http://127.0.0.1:8000/docs`) open in a background tab to show the typed OpenAPI contract if asked.
 
 ---
@@ -62,13 +62,15 @@
   - Show asset-level `TP/FP/FN`, `Precision@K`, `Recall@K`, Heuristic vs. ML comparison, and RAG evaluation metrics (`recall@k`, `groundedness_rate`), with honest caveats that supply/cost savings are synthetic.
 
 ### 9. Persistent AI Assistant Panel (Right Sidebar) — Situations #9, #12
-- **What to show (SPOTLIGHT #12 "Why?" & "What-If?"):**
-  - Click a suggested prompt or *"Ask AI why"* on `PRT-101` (e.g., *"Why should we reorder PRT-101 now, and what happens if VND-01 is delayed 10 days?"*).
+- **What to show (SPOTLIGHT #12 "Why?", "What-If?", & Product-Only Scope Guard):**
+  - Point out the header mode badge (`Live model` / `Offline answers`), the `Read-only answers` / `Grounded` shield badge, and the active context chip (`PRT-...` or current workspace view).
+  - Click any curated **Planner situations** chip (`Imminent stockouts`, `Asset #3 escalation (blocked)`, `VND-01 delayed 14 days`, `Overstock & dead stock`, `Repeat failures in notes`, `Alias merges & policy backtest`) or *"Ask AI why"* on `PRT-101`.
   - Point out:
-    1. **Tool transparency:** `agent_steps` showing deterministic tool calls (`explain_recommendation`, `search_knowledge_base`, `simulate_scenario`).
-    2. **`Grounded` badge:** Every number in the response was verified against Python tool outputs by `verify_grounding`.
-    3. **Clickable `[NOTE-...]` / `[OEM-MAN-...]` citation chips** and inline mini-chart/table.
-    4. Click **Weekly Brief** to generate the plain-language weekly maintenance/procurement summary and purchase-request draft.
+    1. **Tool transparency:** `Tools` trace pills (`tools_called`, e.g., `get_shortages`, `explain_recommendation`, `search_knowledge_base`, `simulate_scenario`) and `agent_steps` count.
+    2. **`Grounded` badge:** Every number in the response was verified against Python tool outputs by `verify_grounding` (with automatic grounding-repair retry in Gemini mode).
+    3. **Clickable `structured_actions` & RAG citations:** Click a `PRT-...` action chip to open `PartDetailDrawer`, expand `[NOTE-...]` / `[OEM-MAN-...]` citation pills, and show the inline Recharts `mini_chart`.
+    4. **Product-only Scope Guard:** Submit an off-topic query (e.g., *"Write a Python quicksort"*) to show the `Out of scope` badge (`0 steps`) redirecting to supported planner workflows.
+    5. Click **Weekly brief** to generate the plain-language weekly maintenance/procurement summary and purchase-request draft.
 
 ---
 

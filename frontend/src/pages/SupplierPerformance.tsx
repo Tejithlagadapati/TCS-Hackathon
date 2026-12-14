@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { FlaskConical } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -155,7 +155,7 @@ export function SupplierPerformance({
                       onClick={() => onSimulatePart(v.exposed_part_ids[0])}
                       className="btn-secondary"
                     >
-                      <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <FlaskConical className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>Simulate delay</span>
                     </button>
                   ) : null}

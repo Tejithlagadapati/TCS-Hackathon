@@ -1,4 +1,4 @@
-import { ArrowRight, MessageSquare } from 'lucide-react';
+import { ArrowRight, Bot } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 interface ActionFooterProps {
@@ -42,7 +42,7 @@ export function ActionFooter({
             onClick={() => onAskAI(aiPrompt)}
             className="btn-secondary"
           >
-            <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <Bot className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Ask AI why</span>
           </button>
         ) : null}

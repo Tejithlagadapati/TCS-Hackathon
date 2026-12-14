@@ -35,6 +35,11 @@ class HealthResponse(BaseModel):
     provenance_source: str = Field(..., description="Data provenance source.", examples=["azure_pdm"])
     generated_tables: list[str] = Field(default_factory=list, description="Generated synthetic tables.")
     gemini_configured: bool = Field(..., description="Whether GEMINI_API_KEY is configured.")
+    gemini_model: str = Field(
+        default="",
+        description="Active Gemini model name when GEMINI_API_KEY is configured, else empty string.",
+        examples=["gemini-3.8-flash"],
+    )
     warnings: list[str] = Field(default_factory=list, description="Validation or data-quality warnings.")
     counts: dict[str, int] = Field(
         default_factory=dict,
@@ -133,6 +138,7 @@ class OverrideRecord(BaseModel):
     edited_qty: int | None = Field(default=None, ge=0, examples=[12])
     reason: str = Field(..., examples=["Expedite 12 units ahead of shutdown"])
     planner_name: str = Field(default="Lead Planner", examples=["Lead Planner"])
+    reason_code: str = Field(default="approved_as_is", examples=["budget_constraint"])
     timestamp: str = Field(..., examples=["2026-12-14T14:00:00+00:00"])
 
 
@@ -153,6 +159,11 @@ class OverrideRequest(BaseModel):
     part_id: str = Field(..., description="Target spare part ID.", examples=["PRT-101"])
     action: OverrideAction = Field(..., description="Planner decision: approve, reject, or edit.", examples=["approve"])
     edited_qty: int | None = Field(default=None, ge=0, description="Required when action='edit'.", examples=[15])
+    reason_code: str | None = Field(
+        default=None,
+        description="Structured reason code (e.g. budget_constraint, lead_time_dispute, stock_verified, low_criticality_defer).",
+        examples=["budget_constraint"],
+    )
     reason: str = Field(
         default="",
         validation_alias=AliasChoices("reason", "note"),
@@ -241,6 +252,7 @@ class PrioritiesResponse(BaseModel):
     procurement: list[ProcurementRecommendation]
     maintenance: list[MaintenanceRecommendation]
     override_metrics: OverrideMetrics
+    override_feedback: dict[str, Any] = Field(default_factory=dict)
     recent_audit_log: list[OverrideRecord]
     alert_feed: list[AlertFeedItem]
 
@@ -548,14 +560,23 @@ class RollingBacktestWindow(BaseModel):
     policy_a_stockouts: int = Field(..., ge=0)
     policy_a_inventory_value: float = Field(..., ge=0.0)
     policy_a_downtime_exposure: float = Field(..., ge=0.0)
+    policy_a_expedite_cost: float = Field(default=0.0, ge=0.0)
+    policy_c_minmax_name: str = "Standard Min/Max Rule"
+    policy_c_minmax_stockouts: int = Field(default=0, ge=0)
+    policy_c_minmax_inventory_value: float = Field(default=0.0, ge=0.0)
+    policy_c_minmax_downtime_exposure: float = Field(default=0.0, ge=0.0)
+    policy_c_minmax_expedite_cost: float = Field(default=0.0, ge=0.0)
     policy_b_name: str = "Planner Risk-Uplifted + MC ROP"
     policy_b_stockouts: int = Field(..., ge=0)
     policy_b_inventory_value: float = Field(..., ge=0.0)
     policy_b_downtime_exposure: float = Field(..., ge=0.0)
+    policy_b_expedite_cost: float = Field(default=0.0, ge=0.0)
 
 
 class RagEvalMetrics(BaseModel):
     recall_at_k: float = Field(..., ge=0.0, le=1.0)
+    bm25_recall_at_k: float = Field(default=0.0, ge=0.0, le=1.0)
+    dense_recall_at_k: float = Field(default=0.0, ge=0.0, le=1.0)
     citation_coverage: float = Field(..., ge=0.0, le=1.0)
     groundedness_rate: float = Field(..., ge=0.0, le=1.0)
     prompt_injection_pass_rate: float = Field(..., ge=0.0, le=1.0)
@@ -569,6 +590,8 @@ class BacktestResponse(BaseModel):
     heuristic_metrics: BacktestMetrics
     ml_comparison: MlVsHeuristicComparison | None = None
     rolling_windows: list[RollingBacktestWindow]
+    cumulative_stockouts: list[dict[str, Any]] = Field(default_factory=list)
+    policy_summary: dict[str, Any] = Field(default_factory=dict)
     rag_eval: RagEvalMetrics
     disclaimer: str
 
@@ -638,27 +661,70 @@ class SimulateResponse(BaseModel):
     recommended_mitigation: str
 
 
+ChatMode = Literal["gemini", "offline", "scope_guard"]
+
+
 class ChatHistoryMessage(BaseModel):
     role: Literal["user", "assistant"]
     content: str
 
 
 class ChatRequest(BaseModel):
-    query: str = Field(..., min_length=1, description="Planner question or command.", examples=["Why is PRT-101 ranked Order now?"])
-    history: list[ChatHistoryMessage] = Field(default_factory=list)
-    part_id: str | None = Field(default=None, description="Optional context part ID.")
-    asset_id: int | None = Field(default=None, description="Optional context asset ID.")
+    query: str = Field(
+        ...,
+        min_length=1,
+        description=(
+            "Product-scoped planner question or command (spare-part shortages, asset health, "
+            "suppliers, what-if delays, backtests, or technician notes/OEM manuals)."
+        ),
+        examples=["Why is PRT-101 ranked Order now?"],
+    )
+    history: list[ChatHistoryMessage] = Field(
+        default_factory=list,
+        description="Prior user/assistant turns for multi-turn context.",
+    )
+    part_id: str | None = Field(
+        default=None,
+        description="Optional active spare-part ID context (e.g. PRT-101).",
+        examples=["PRT-101"],
+    )
+    asset_id: int | None = Field(
+        default=None,
+        description="Optional active asset ID context (e.g. 3).",
+        examples=[3],
+    )
 
 
 class ChatResponse(BaseModel):
-    answer: str
-    grounded: bool
-    mode: str = Field(..., examples=["gemini"])
-    agent_steps: int = Field(..., ge=0)
-    citations: list[RagCitation] = Field(default_factory=list)
-    structured_actions: list[dict[str, Any]] = Field(default_factory=list)
-    mini_chart: dict[str, Any] | None = None
-    tools_called: list[str] = Field(default_factory=list)
+    answer: str = Field(..., description="Grounded copilot response markdown.")
+    grounded: bool = Field(..., description="True when every numerical claim is verified against tool outputs.")
+    mode: ChatMode = Field(
+        ...,
+        description=(
+            "Copilot execution mode: 'gemini' (live bounded ReAct agent), "
+            "'offline' (deterministic keyword/tool fallback), or "
+            "'scope_guard' (refusal for non-product / out-of-scope queries)."
+        ),
+        examples=["gemini"],
+    )
+    agent_steps: int = Field(..., ge=0, description="Number of ReAct reasoning/tool steps executed.")
+    citations: list[RagCitation] = Field(
+        default_factory=list,
+        description="Grounded RAG citations from technician notes and OEM manuals.",
+    )
+    structured_actions: list[dict[str, Any]] = Field(
+        default_factory=list,
+        description="Structured UI action links/chips (e.g. open part or asset drawer).",
+    )
+    mini_chart: dict[str, Any] | None = Field(
+        default=None,
+        description="Optional inline chart payload for visual grounding in the UI.",
+    )
+    tools_called: list[str] = Field(
+        default_factory=list,
+        description="Ordered list of Python planner tools invoked for this answer.",
+        examples=[["get_part_details", "explain_recommendation"]],
+    )
 
 
 class BriefResponse(BaseModel):

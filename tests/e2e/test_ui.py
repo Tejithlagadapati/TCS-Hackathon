@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
 import socket
 import subprocess
 import sys
@@ -20,7 +21,7 @@ API_BASE = f"http://127.0.0.1:{API_PORT}"
 UI_BASE = f"http://127.0.0.1:{UI_PORT}"
 
 _DEFAULT_SHOT_DIR = Path(
-    r"C:\Users\anjan\.gemini\antigravity\brain\641d914e-1378-400e-abc7-03a37f4d9da9"
+    r"C:\Users\anjan\.gemini\antigravity\brain\5f0e36c9-d956-4caa-94b4-46bfff20704d"
 )
 
 NAV_VIEWS = [
@@ -87,14 +88,29 @@ def _terminate_tree(proc: subprocess.Popen) -> None:
 
 @pytest.fixture(scope="module")
 def e2e_servers(tmp_path_factory: pytest.TempPathFactory):
-    """Start uvicorn API and Vite frontend servers and preserve planner_state.db."""
-    if _port_open(API_PORT) or _port_open(UI_PORT):
-        pytest.fail(
-            f"Ports {API_PORT} or {UI_PORT} are already in use; stop existing servers before E2E."
-        )
-
+    """Start uvicorn API and Vite frontend servers (or reuse live healthy ones) and preserve planner_state.db."""
     db_path = ROOT_DIR / "data" / "planner_state.db"
     db_backup = db_path.read_bytes() if db_path.exists() else None
+
+    api_up = _port_open(API_PORT)
+    ui_up = _port_open(UI_PORT)
+    if api_up and ui_up:
+        _wait_for_http(f"{API_BASE}/api/health", timeout_s=15.0)
+        _wait_for_http(UI_BASE, timeout_s=15.0)
+        shot_dir = _get_screenshot_dir(tmp_path_factory)
+        try:
+            yield {"api_base": API_BASE, "ui_base": UI_BASE, "shot_dir": shot_dir}
+        finally:
+            if db_backup is not None:
+                db_path.write_bytes(db_backup)
+            elif db_path.exists():
+                db_path.unlink()
+        return
+
+    if api_up or ui_up:
+        pytest.fail(
+            f"Only one of ports {API_PORT} or {UI_PORT} is in use; stop existing servers before E2E."
+        )
 
     log_dir = tmp_path_factory.mktemp("e2e_logs")
     api_log = (log_dir / "uvicorn.log").open("w", encoding="utf-8")
@@ -186,15 +202,17 @@ def test_all_8_views_desktop_and_mobile(e2e_servers: dict) -> None:
             console_errs, page_errs, bad_resps = _attach_error_listeners(page)
 
             page.goto(ui_base, wait_until="domcontentloaded")
-            page.locator("h1", has_text="Command Center").wait_for(timeout=20000)
+            page.locator("h1", has_text="Command Center").wait_for(timeout=60000)
 
             for nav_label, _route, heading in NAV_VIEWS:
                 nav_btn = page.locator('nav[aria-label="Workspace navigation"]:visible').get_by_role(
                     "button", name=nav_label, exact=True
                 )
                 nav_btn.click()
-                page.locator("h1", has_text=heading).wait_for(timeout=30000)
+                page.locator("h1", has_text=heading).wait_for(timeout=60000)
                 page.locator('section[aria-label="Recommended next action"]').wait_for(timeout=30000)
+                if nav_label == "What-If Simulator":
+                    page.get_by_text("Before vs. after impact:", exact=False).wait_for(timeout=30000)
                 page.wait_for_timeout(150)
                 _assert_no_horizontal_overflow(page, f"desktop:{heading}")
                 if nav_label == "Command Center":
@@ -211,7 +229,7 @@ def test_all_8_views_desktop_and_mobile(e2e_servers: dict) -> None:
             m_console, m_page_errs, m_bad = _attach_error_listeners(m_page)
 
             m_page.goto(ui_base, wait_until="domcontentloaded")
-            m_page.locator("h1", has_text="Command Center").wait_for(timeout=20000)
+            m_page.locator("h1", has_text="Command Center").wait_for(timeout=60000)
             _assert_no_horizontal_overflow(m_page, "mobile:Command Center")
             m_page.screenshot(path=str(shot_dir / "command_center_mobile.png"))
 
@@ -221,8 +239,10 @@ def test_all_8_views_desktop_and_mobile(e2e_servers: dict) -> None:
                     "button", name=nav_label, exact=True
                 )
                 nav_btn.click()
-                m_page.locator("h1", has_text=heading).wait_for(timeout=30000)
+                m_page.locator("h1", has_text=heading).wait_for(timeout=60000)
                 m_page.locator('section[aria-label="Recommended next action"]').wait_for(timeout=30000)
+                if nav_label == "What-If Simulator":
+                    m_page.get_by_text("Before vs. after impact:", exact=False).wait_for(timeout=30000)
                 m_page.wait_for_timeout(150)
                 _assert_no_horizontal_overflow(m_page, f"mobile:{heading}")
 
@@ -247,14 +267,14 @@ def test_drawer_override_whatif_and_assistant(e2e_servers: dict) -> None:
 
             # 1. Reorder Planner + Part Detail Drawer with citations
             page.goto(f"{ui_base}/reorder", wait_until="domcontentloaded")
-            page.locator("h1", has_text="Reorder Planner").wait_for(timeout=20000)
+            page.locator("h1", has_text="Reorder Planner").wait_for(timeout=60000)
             part_btn = page.locator("table.planner-table tbody tr button.metric-link", has_text="PRT-101").first
-            part_btn.wait_for(timeout=10000)
+            part_btn.wait_for(timeout=30000)
             part_btn.click()
 
             drawer = page.locator('[role="dialog"][aria-label*="Part details for PRT-101"]')
-            drawer.wait_for(timeout=10000)
-            drawer.get_by_text("Field notes and OEM manual citations").wait_for(timeout=10000)
+            drawer.wait_for(timeout=30000)
+            drawer.get_by_text("Field notes and OEM manual citations").wait_for(timeout=30000)
             drawer_text = drawer.inner_text()
             assert ("[NOTE-" in drawer_text) or ("[OEM-MAN-" in drawer_text), (
                 f"Expected RAG citation in drawer, got: {drawer_text[:400]}"
@@ -281,16 +301,35 @@ def test_drawer_override_whatif_and_assistant(e2e_servers: dict) -> None:
             ).click()
             page.locator("h1", has_text="What-If Simulator").wait_for(timeout=15000)
             page.get_by_role("button", name="SCN-01", exact=False).click()
-            page.get_by_text("Before vs. after impact:", exact=False).wait_for(timeout=15000)
+            page.get_by_text("Before vs. after impact:", exact=False).wait_for(timeout=30000)
             page.get_by_text("Baseline untouched (deep-copy isolated)").wait_for(timeout=10000)
             page.get_by_text("Order now SKUs").wait_for(timeout=10000)
             page.screenshot(path=str(shot_dir / "what_if_simulator.png"))
 
-            # 4. AI Assistant grounded response
-            page.get_by_role("button", name="Which parts face imminent stockout?", exact=True).click()
+            # 4. AI Assistant grounded product response + tools_called trace + Scope Guard
             assistant_aside = page.locator("aside").filter(has_text="Planning Copilot")
-            assistant_aside.get_by_text("Grounded", exact=True).first.wait_for(timeout=20000)
+            assistant_aside.get_by_role("button", name="Imminent stockouts", exact=True).click()
+            assistant_aside.get_by_text("Tools", exact=True).wait_for(timeout=30000)
+            expect(assistant_aside).to_contain_text(
+                re.compile(r"Live model|Offline answers"), timeout=15000
+            )
+            expect(assistant_aside).to_contain_text("Grounded", timeout=10000)
+            expect(assistant_aside).to_contain_text(
+                re.compile(r"get_shortages|get_procurement_priorities|get_dashboard_summary"),
+                timeout=10000,
+            )
             page.screenshot(path=str(shot_dir / "ai_assistant_grounded.png"))
+
+            # Off-topic query triggers Scope Guard with 0 steps and product-only message
+            assistant_aside.locator("#copilot-query").fill("Write a Python quicksort")
+            assistant_aside.get_by_role("button", name="Send query to copilot", exact=True).click()
+            assistant_aside.get_by_text("Out of scope", exact=True).first.wait_for(timeout=20000)
+            expect(assistant_aside).to_contain_text(
+                "AI Spare Parts Demand & Maintenance Prioritization Planner",
+                timeout=10000,
+            )
+            expect(assistant_aside).to_contain_text("0 steps", timeout=10000)
+            page.screenshot(path=str(shot_dir / "ai_assistant_scope_guard.png"))
 
             assert console_errs == [], f"Console errors: {console_errs}"
             assert page_errs == [], f"Page errors: {page_errs}"

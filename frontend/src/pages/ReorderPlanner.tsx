@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import {
+  Bot,
   Check,
   Edit3,
-  GitMerge,
-  MessageSquare,
+  Link,
   RotateCcw,
   X,
 } from 'lucide-react';
@@ -49,6 +49,7 @@ export function ReorderPlanner({
   // Inline edit modal/row state
   const [editingPartId, setEditingPartId] = useState<string | null>(null);
   const [editQty, setEditQty] = useState<string>('');
+  const [editReasonCode, setEditReasonCode] = useState<string>('budget_constraint');
   const [editReason, setEditReason] = useState<string>('');
   const [savingPartId, setSavingPartId] = useState<string | null>(null);
   const [overrideFeedback, setOverrideFeedback] = useState<string | null>(null);
@@ -96,7 +97,8 @@ export function ReorderPlanner({
     part: ProcurementRecommendation,
     action: OverrideAction,
     qtyOverride?: number | null,
-    reasonText?: string
+    reasonText?: string,
+    reasonCode?: string
   ) {
     setSavingPartId(part.part_id);
     setOverrideFeedback(null);
@@ -105,6 +107,13 @@ export function ReorderPlanner({
         part_id: part.part_id,
         action,
         edited_qty: action === 'edit' ? qtyOverride ?? part.suggested_order_qty ?? 0 : null,
+        reason_code:
+          reasonCode ||
+          (action === 'approve'
+            ? 'approved_as_is'
+            : action === 'reject'
+              ? 'low_criticality_defer'
+              : 'budget_constraint'),
         reason:
           reasonText ||
           (action === 'approve'
@@ -195,7 +204,7 @@ export function ReorderPlanner({
               }}
               className="btn-secondary"
             >
-              <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Reset defaults</span>
             </button>
             <button type="button" onClick={() => load()} className="btn-primary">
@@ -420,7 +429,7 @@ export function ReorderPlanner({
                             title={`Merged aliases: ${item.aliases.join(', ')}`}
                             className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[var(--radius-input)] badge-info text-[length:var(--text-xs)]"
                           >
-                            <GitMerge className="w-3 h-3" aria-hidden="true" />
+                            <Link className="w-3 h-3" aria-hidden="true" />
                             <span>Alias</span>
                           </span>
                         ) : null}
@@ -474,6 +483,19 @@ export function ReorderPlanner({
                             aria-label={`Edited quantity for ${item.part_id}`}
                             className="field-control w-24"
                           />
+                          <select
+                            value={editReasonCode}
+                            onChange={(e) => setEditReasonCode(e.target.value)}
+                            aria-label={`Reason code for ${item.part_id}`}
+                            className="field-control w-full"
+                          >
+                            <option value="budget_constraint">Budget constraint</option>
+                            <option value="lead_time_dispute">Lead-time dispute</option>
+                            <option value="stock_verified">Stock verified on shelf</option>
+                            <option value="asset_scheduled">Asset scheduled for overhaul</option>
+                            <option value="low_criticality_defer">Low-criticality defer</option>
+                            <option value="other">Other</option>
+                          </select>
                           <input
                             type="text"
                             value={editReason}
@@ -491,7 +513,8 @@ export function ReorderPlanner({
                                   item,
                                   'edit',
                                   Number(editQty || 0),
-                                  editReason
+                                  editReason,
+                                  editReasonCode
                                 )
                               }
                               className="btn-primary"
@@ -517,7 +540,7 @@ export function ReorderPlanner({
                               className="btn-secondary"
                               title="Approve suggested quantity"
                             >
-                              <Check className="w-3.5 h-3.5 text-[var(--color-status-healthy)]" aria-hidden="true" />
+                              <Check className="w-4 h-4 text-[var(--color-status-healthy)]" aria-hidden="true" />
                               <span>Approve</span>
                             </button>
                             <button
@@ -531,7 +554,7 @@ export function ReorderPlanner({
                               className="btn-secondary"
                               title="Edit quantity"
                             >
-                              <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+                              <Edit3 className="w-4 h-4" aria-hidden="true" />
                               <span>Edit</span>
                             </button>
                             <button
@@ -541,7 +564,7 @@ export function ReorderPlanner({
                               className="btn-secondary"
                               title="Reject recommendation"
                             >
-                              <X className="w-3.5 h-3.5 text-[var(--color-status-critical)]" aria-hidden="true" />
+                              <X className="w-4 h-4 text-[var(--color-status-critical)]" aria-hidden="true" />
                               <span>Reject</span>
                             </button>
                             <button
@@ -555,7 +578,7 @@ export function ReorderPlanner({
                               className="btn-secondary"
                               aria-label={`Ask AI about ${item.part_id}`}
                             >
-                              <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
+                              <Bot className="w-4 h-4" aria-hidden="true" />
                             </button>
                           </div>
                           {decision ? (
@@ -575,12 +598,47 @@ export function ReorderPlanner({
         )}
       </section>
 
-      {/* Audit log */}
+      {/* Audit log & Override feedback loop */}
       {data.recent_audit_log.length > 0 ? (
-        <section className="panel-surface p-5 space-y-3">
-          <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-            Recent planner override log (SQLite persisted)
-          </h2>
+        <section className="panel-surface p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
+              Planner override feedback loop (SQLite persisted)
+            </h2>
+            {data.override_feedback?.by_ved_class ? (
+              <div className="flex flex-wrap gap-2 text-[length:var(--text-xs)] font-mono-num text-[var(--color-muted)]">
+                {(['V', 'E', 'D'] as const).map((ved) => {
+                  const row = data.override_feedback?.by_ved_class?.[ved];
+                  if (!row || row.total === 0) return null;
+                  return (
+                    <span key={ved} className="well-surface px-2 py-0.5">
+                      VED {ved}: {formatPercent(row.override_rate, 0)} overridden ({row.overridden}/{row.total})
+                    </span>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+
+          {data.override_feedback?.disagreement_flags &&
+          data.override_feedback.disagreement_flags.length > 0 ? (
+            <div className="space-y-1.5">
+              {data.override_feedback.disagreement_flags.map((flag) => (
+                <div
+                  key={flag.part_id}
+                  className="well-surface px-3 py-2 text-[length:var(--text-xs)] text-[var(--color-ink-2)] flex items-center justify-between gap-2"
+                >
+                  <span>
+                    <strong className="font-mono-num">{flag.part_id}</strong>: {flag.note}
+                  </span>
+                  <span className="font-mono-num text-[var(--color-status-warning)] shrink-0">
+                    Suggested weight {flag.suggested_priority_delta}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
           <div className="overflow-x-auto">
             <table className="planner-table">
               <thead>
@@ -588,6 +646,7 @@ export function ReorderPlanner({
                   <th>Part</th>
                   <th>Action</th>
                   <th className="num">Edited qty</th>
+                  <th>Reason code</th>
                   <th>Reason</th>
                   <th>Planner</th>
                 </tr>
@@ -606,6 +665,7 @@ export function ReorderPlanner({
                     </td>
                     <td>{rec.action}</td>
                     <td className="num">{rec.edited_qty ?? 'Default'}</td>
+                    <td className="font-mono-num text-[length:var(--text-xs)]">{rec.reason_code ?? 'other'}</td>
                     <td>{rec.reason}</td>
                     <td>{rec.planner_name}</td>
                   </tr>

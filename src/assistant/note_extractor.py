@@ -27,6 +27,10 @@ class NoteExtractionOutput(BaseModel):
         default="medium",
         description="Operational severity inferred from symptom and repair type.",
     )
+    root_cause: str = Field(
+        default="wear_and_aging",
+        description="Concise normalized root cause such as lubrication_wear, pressure_fatigue, voltage_instability, misalignment, or wear_and_aging.",
+    )
 
 
 class ExtractedNoteFeature(NoteExtractionOutput):
@@ -82,11 +86,23 @@ def _extract_single_offline(text: str) -> tuple[NoteExtractionOutput, bool]:
     else:
         severity = "low"
 
+    if "vibration" in lower or "whine" in lower or "bearing" in lower:
+        root_cause = "lubrication_or_bearing_fatigue"
+    elif "pressure" in lower or "weep" in lower or "leak" in lower or "seal" in lower:
+        root_cause = "seal_degradation_pressure_fatigue"
+    elif "voltage" in lower or "breaker" in lower or "trip" in lower or "vfd" in lower:
+        root_cause = "electrical_bus_instability"
+    elif "alignment" in lower or "oscillation" in lower or "flow" in lower or "impeller" in lower:
+        root_cause = "flow_or_shaft_misalignment"
+    else:
+        root_cause = "wear_and_aging"
+
     return (
         NoteExtractionOutput(
             failure_mode=failure_mode,
             part_hint=part_hint,
             severity=severity,
+            root_cause=root_cause,
         ),
         is_breakdown,
     )
@@ -113,7 +129,8 @@ def _extract_unique_with_gemini(unique_texts: list[str]) -> dict[str, NoteExtrac
             prompt = (
                 "Extract failure_mode (e.g. bearing_wear, seal_leak, electrical_fault, "
                 "pump_flow_issue, general_maintenance), part_hint (comp1..comp4 or PRT-xxx), "
-                "and severity (low|medium|high|critical) from this maintenance note.\n"
+                "severity (low|medium|high|critical), and root_cause (concise snake_case cause) "
+                "from this maintenance note.\n"
                 f"Note: {text}"
             )
             resp = client.models.generate_content(
@@ -163,6 +180,7 @@ def extract_note_features(
                 failure_mode=out.failure_mode,
                 part_hint=out.part_hint,
                 severity=out.severity,
+                root_cause=out.root_cause,
                 is_breakdown=is_breakdown,
             )
         )

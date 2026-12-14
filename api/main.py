@@ -16,7 +16,8 @@ import config
 from api import db, schemas, service
 from src.assistant.llm import answer_query
 
-load_dotenv()
+_ENV_PATH = config.ROOT_DIR / ".env"
+load_dotenv(dotenv_path=_ENV_PATH)
 
 TAGS_METADATA = [
     {"name": "Health", "description": "Service readiness, AS_OF_DATE cutoff, and data provenance."},
@@ -25,7 +26,14 @@ TAGS_METADATA = [
     {"name": "Priorities & Overrides", "description": "Weighted procurement/maintenance rankings and SQLite human-in-the-loop overrides."},
     {"name": "Assets & Suppliers", "description": "Asset health telemetry/ML comparison, inventory health, and vendor performance."},
     {"name": "Simulation & Backtest", "description": "Deep-copy What-If Monte Carlo simulations and leakage-free rolling backtest."},
-    {"name": "AI Assistant", "description": "Grounded Gemini agentic copilot (with offline fallback) and weekly brief generator."},
+    {
+        "name": "AI Assistant",
+        "description": (
+            "Product-only Maintenance & Stores Planning Copilot. Supports three modes: "
+            "`gemini` (live grounded ReAct agent), `offline` (deterministic keyword/tool fallback), "
+            "and `scope_guard` (refusal for out-of-scope queries), plus deterministic weekly briefs."
+        ),
+    },
 ]
 
 _APP_STATE: dict[str, Any] = {}
@@ -39,6 +47,7 @@ def _get_state() -> dict[str, Any]:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    load_dotenv(dotenv_path=_ENV_PATH)
     _get_state()
     yield
 
@@ -47,7 +56,8 @@ app = FastAPI(
     title="AI Spare Parts & Maintenance Planner API",
     description=(
         "Explainable, leakage-free spare parts demand forecasting, asset health prioritization, "
-        "Monte Carlo shortage risk, human-in-the-loop overrides, and grounded AI copilot."
+        "Monte Carlo shortage risk, human-in-the-loop overrides, and product-only grounded AI copilot "
+        "(modes: `gemini` | `offline` | `scope_guard`)."
     ),
     version="1.0.0",
     docs_url="/docs",
@@ -72,16 +82,19 @@ app.add_middleware(
 
 @app.get("/api/health", response_model=schemas.HealthResponse, tags=["Health"])
 def get_health() -> schemas.HealthResponse:
-    """Return service status, AS_OF_DATE cutoff, provenance, and validation warnings."""
+    """Return service status, AS_OF_DATE cutoff, provenance, Gemini model status, and validation warnings."""
     state = _get_state()
     tables = state["tables"]
     prov = state.get("provenance") or {}
+    gemini_configured = bool(os.getenv("GEMINI_API_KEY", "").strip())
+    gemini_model = (os.getenv("GEMINI_MODEL") or "gemini-3.8-flash").strip() if gemini_configured else ""
     return schemas.HealthResponse(
         status="ok",
         as_of_date=str(state["as_of_date"]),
         provenance_source=str(prov.get("source", "azure_pdm")),
         generated_tables=list(prov.get("generated_tables", [])),
-        gemini_configured=bool(os.getenv("GEMINI_API_KEY", "").strip()),
+        gemini_configured=gemini_configured,
+        gemini_model=gemini_model,
         warnings=list(state.get("validation_warnings", [])),
         counts={
             "assets": int(len(tables["assets"])),
@@ -204,6 +217,7 @@ def post_override(payload: schemas.OverrideRequest) -> schemas.OverrideResponse:
         edited_qty=payload.edited_qty,
         reason=payload.reason,
         planner_name=payload.planner_name,
+        reason_code=payload.reason_code,
     )
     recs = state["pipeline"]["procurement_recommendations"]
     actionable_cnt = sum(1 for r in recs if r.get("tier") in ("Order now", "Order this week"))
@@ -272,9 +286,23 @@ def post_simulate(payload: schemas.SimulateRequest) -> schemas.SimulateResponse:
     return service.run_what_if_simulation(_get_state(), payload)
 
 
-@app.post("/api/chat", response_model=schemas.ChatResponse, tags=["AI Assistant"])
+@app.post(
+    "/api/chat",
+    response_model=schemas.ChatResponse,
+    tags=["AI Assistant"],
+    summary="Query the product-only Planning Copilot",
+    description=(
+        "Read-only, product-only Maintenance & Stores Planning Copilot. Accepts `query`, `history`, "
+        "`part_id`, and `asset_id` and returns `answer`, `grounded`, `mode` (`gemini` | `offline` | "
+        "`scope_guard`), `agent_steps`, `citations`, `structured_actions`, `mini_chart`, and `tools_called`.\n\n"
+        "- **gemini**: Live bounded ReAct agent backed by Python planner tools and numeric grounding verification.\n"
+        "- **offline**: Deterministic keyword-intent + tool fallback when `GEMINI_API_KEY` is unset or Gemini fails.\n"
+        "- **scope_guard**: Refuses off-topic / non-product questions (recipes, trivia, general coding, etc.) "
+        "and redirects to spare parts, asset health, suppliers, what-if delays, or backtests."
+    ),
+)
 def post_chat(payload: schemas.ChatRequest) -> schemas.ChatResponse:
-    """Query the grounded Maintenance & Stores AI Copilot (Gemini with automatic deterministic fallback)."""
+    """Query the product-only Maintenance & Stores Planning Copilot (gemini | offline | scope_guard)."""
     state = _get_state()
     resp = answer_query(
         query=payload.query,
@@ -294,11 +322,12 @@ def post_chat(payload: schemas.ChatRequest) -> schemas.ChatResponse:
         )
         for c in resp.citations
     ]
+    mode = str(resp.mode) if resp.mode in ("gemini", "offline", "scope_guard") else "offline"
     return schemas.ChatResponse(
         answer=resp.answer,
-        grounded=resp.grounded,
-        mode=resp.mode,
-        agent_steps=resp.agent_steps,
+        grounded=bool(resp.grounded),
+        mode=mode,  # type: ignore[arg-type]
+        agent_steps=int(resp.agent_steps),
         citations=citations,
         structured_actions=list(resp.structured_actions),
         mini_chart=resp.mini_chart,

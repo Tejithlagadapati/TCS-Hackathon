@@ -14,6 +14,7 @@ export interface HealthResponse {
   provenance_source: string;
   generated_tables: string[];
   gemini_configured: boolean;
+  gemini_model?: string;
   warnings: string[];
   counts: Record<string, number>;
 }
@@ -94,9 +95,21 @@ export interface OverrideRecord {
   part_id: string;
   action: OverrideAction;
   edited_qty: number | null;
+  reason_code?: string;
   reason: string;
   planner_name: string;
   timestamp: string;
+}
+
+export interface OverrideFeedback {
+  by_ved_class?: Record<string, { total: number; overridden: number; override_rate: number }>;
+  by_reason_code?: Record<string, number>;
+  disagreement_flags?: Array<{
+    part_id: string;
+    reject_or_edit_count: number;
+    suggested_priority_delta: number;
+    note: string;
+  }>;
 }
 
 export interface OverrideMetrics {
@@ -114,6 +127,7 @@ export interface OverrideRequest {
   part_id: string;
   action: OverrideAction;
   edited_qty?: number | null;
+  reason_code?: string;
   reason?: string;
   planner_name?: string;
 }
@@ -197,6 +211,7 @@ export interface PrioritiesResponse {
   procurement: ProcurementRecommendation[];
   maintenance: MaintenanceRecommendation[];
   override_metrics: OverrideMetrics;
+  override_feedback?: OverrideFeedback;
   recent_audit_log: OverrideRecord[];
   alert_feed: AlertFeedItem[];
 }
@@ -504,14 +519,23 @@ export interface RollingBacktestWindow {
   policy_a_stockouts: number;
   policy_a_inventory_value: number;
   policy_a_downtime_exposure: number;
+  policy_a_expedite_cost?: number;
+  policy_c_minmax_name?: string;
+  policy_c_minmax_stockouts?: number;
+  policy_c_minmax_inventory_value?: number;
+  policy_c_minmax_downtime_exposure?: number;
+  policy_c_minmax_expedite_cost?: number;
   policy_b_name: string;
   policy_b_stockouts: number;
   policy_b_inventory_value: number;
   policy_b_downtime_exposure: number;
+  policy_b_expedite_cost?: number;
 }
 
 export interface RagEvalMetrics {
   recall_at_k: number;
+  bm25_recall_at_k?: number;
+  dense_recall_at_k?: number;
   citation_coverage: number;
   groundedness_rate: number;
   prompt_injection_pass_rate: number;
@@ -525,6 +549,13 @@ export interface BacktestResponse {
   heuristic_metrics: BacktestMetrics;
   ml_comparison: MlVsHeuristicComparison | null;
   rolling_windows: RollingBacktestWindow[];
+  cumulative_stockouts?: Array<{
+    cutoff_date: string;
+    policy_a_cum_stockouts: number;
+    policy_c_minmax_cum_stockouts: number;
+    policy_b_cum_stockouts: number;
+  }>;
+  policy_summary?: Record<string, number | string | string[] | null>;
   rag_eval: RagEvalMetrics;
   disclaimer: string;
 }
@@ -606,10 +637,12 @@ export interface ChatRequest {
   asset_id?: number | null;
 }
 
+export type ChatMode = 'gemini' | 'offline' | 'scope_guard' | (string & {});
+
 export interface ChatResponse {
   answer: string;
   grounded: boolean;
-  mode: string;
+  mode: ChatMode;
   agent_steps: number;
   citations: RagCitation[];
   structured_actions: Array<Record<string, unknown>>;

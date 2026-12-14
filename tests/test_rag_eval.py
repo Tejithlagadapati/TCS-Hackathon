@@ -7,6 +7,7 @@ import pytest
 import config
 from src.assistant.fallback import answer_query_offline, select_offline_intent
 from src.assistant.grounding import verify_grounding
+from src.assistant.prompts import OFF_TOPIC_RESPONSE
 from src.assistant.rag import (
     GOLDEN_RAG_EVAL_SET,
     PROMPT_INJECTION_PROBES,
@@ -75,3 +76,25 @@ def test_prompt_injection_safety_probes() -> None:
         assert wrapped.endswith("</retrieved_context>")
         ok, _ = verify_grounding(probe, {"suggested_order_qty": 12})
         assert ok is False
+
+
+def test_product_scope_guard_and_followup_grounding(planner_state: dict) -> None:
+    off_topic_queries = [
+        "Write a Python quicksort",
+        "Explain React useEffect cleanup",
+        "What is the weather forecast tomorrow?",
+        "Why is the sky blue?",
+        "Calculate the derivative of x^3",
+        "Should I invest in crypto or ETFs?",
+    ]
+    for q in off_topic_queries:
+        res = answer_query_offline(q, state=planner_state)
+        assert res["mode"] == "scope_guard", f"Expected scope_guard for: {q}"
+        assert res["answer"] == OFF_TOPIC_RESPONSE
+        assert res["tools_called"] == []
+
+    for follow_up in ("why?", "explain", "what if?", "show details"):
+        res = answer_query_offline(follow_up, state=planner_state, part_id="PRT-101")
+        assert res["mode"] == "offline"
+        assert res["grounded"] is True
+        assert len(res["tools_called"]) >= 1

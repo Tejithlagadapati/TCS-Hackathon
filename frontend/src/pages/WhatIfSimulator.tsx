@@ -173,7 +173,7 @@ export function WhatIfSimulator({
               }}
               className="btn-secondary"
             >
-              <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Clear</span>
             </button>
             <button

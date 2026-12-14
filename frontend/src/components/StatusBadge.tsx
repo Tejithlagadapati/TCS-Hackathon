@@ -32,7 +32,7 @@ export function StatusBadge({ tone, label, showIcon = true }: StatusBadgeProps) 
     <span
       className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[var(--radius-pill)] text-[length:var(--text-xs)] font-medium whitespace-nowrap ${toneClass}`}
     >
-      {showIcon ? <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> : null}
+      {showIcon ? <Icon className="w-3 h-3 shrink-0" aria-hidden="true" /> : null}
       <span>{label}</span>
     </span>
   );

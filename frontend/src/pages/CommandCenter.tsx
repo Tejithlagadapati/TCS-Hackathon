@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
-  MessageSquare,
+  Bot,
 } from 'lucide-react';
 import {
   CartesianGrid,
@@ -85,7 +85,7 @@ export function CommandCenter({
           </h1>
           <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
             Plant-wide spare parts exposure, asset failure risk, and urgent actions as of{' '}
-            <span className="font-mono-num text-[var(--color-ink)]">{data.as_of_date}</span>.
+            <span className="font-mono-num text-[var(--color-ink)]">{data.as_of_date}</span>
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -173,16 +173,16 @@ export function CommandCenter({
       </section>
 
       {/* Heatmap + Live Alert Feed */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 2xl:grid-cols-12 gap-6">
         {/* Line x Criticality Risk Heatmap */}
-        <section className="panel-surface p-5 xl:col-span-7 space-y-4 min-w-0">
+        <section className="panel-surface p-5 2xl:col-span-7 space-y-4 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
                 Line by criticality risk heatmap
               </h2>
               <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                Heuristic failure-risk index (0 to 1) across production lines and asset tiers.
+                Heuristic failure-risk index (0 to 1) across production lines and asset tiers
               </p>
             </div>
             <button
@@ -252,14 +252,14 @@ export function CommandCenter({
         </section>
 
         {/* Live Alert Feed */}
-        <section className="panel-surface p-5 xl:col-span-5 space-y-4 min-w-0">
+        <section className="panel-surface p-5 2xl:col-span-5 space-y-4 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
                 Active alert feed
               </h2>
               <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                Click any alert to open part details or ask the copilot.
+                Click any alert to open part details or ask the copilot
               </p>
             </div>
             <span className="font-mono-num text-[length:var(--text-xs)] text-[var(--color-muted)]">
@@ -280,7 +280,7 @@ export function CommandCenter({
                       tone={alert.severity}
                       label={alert.rule_id ? `${alert.category} (${alert.rule_id})` : alert.category}
                     />
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
                       {alert.part_id ? (
                         <button
                           type="button"
@@ -300,7 +300,7 @@ export function CommandCenter({
                         }
                         className="metric-link text-[length:var(--text-xs)] inline-flex items-center gap-1"
                       >
-                        <MessageSquare className="w-3 h-3" aria-hidden="true" />
+                        <Bot className="w-3 h-3" aria-hidden="true" />
                         <span>Why?</span>
                       </button>
                     </div>
@@ -326,7 +326,7 @@ export function CommandCenter({
               Top urgent actions
             </h2>
             <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-              Highest-priority procurement reorders and blocked maintenance checks. Click a row to inspect.
+              Highest-priority procurement reorders and blocked maintenance checks; click any row to inspect
             </p>
           </div>
           <button
@@ -343,13 +343,10 @@ export function CommandCenter({
             <thead>
               <tr>
                 <th>Item</th>
-                <th>Status</th>
-                <th className="num">Priority</th>
-                <th className="num">Shortage prob</th>
-                <th className="num">Lead-time gap</th>
-                <th className="num">Suggested qty</th>
-                <th className="num">Est. cost</th>
-                <th>Action</th>
+                <th>Tier / Score</th>
+                <th className="num">Gap / Prob</th>
+                <th className="num">Order</th>
+                <th>Explain</th>
               </tr>
             </thead>
             <tbody>
@@ -362,21 +359,38 @@ export function CommandCenter({
                     else onNavigate('/assets');
                   }}
                 >
-                  <td>
-                    <div className="font-medium text-[var(--color-ink)]">{item.title}</div>
-                    <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">{item.reason}</div>
+                  <td className="max-w-[155px]">
+                    <div className="font-medium text-[var(--color-ink)] truncate" title={item.title}>
+                      {item.title}
+                    </div>
+                    <div
+                      className="text-[length:var(--text-xs)] text-[var(--color-muted)] line-clamp-1"
+                      title={item.reason}
+                    >
+                      {item.reason}
+                    </div>
                   </td>
-                  <td>
-                    <StatusBadge tone={item.traffic_light} label={item.tier_or_status} />
+                  <td className="whitespace-nowrap">
+                    <div className="flex flex-col items-start gap-1">
+                      <StatusBadge tone={item.traffic_light} label={item.tier_or_status} />
+                      <span className="font-mono-num text-[length:var(--text-xs)] font-semibold text-[var(--color-muted)]">
+                        Score {formatNumber(item.priority_score, 1)}
+                      </span>
+                    </div>
                   </td>
-                  <td className="num font-semibold">{formatNumber(item.priority_score, 1)}</td>
-                  <td className="num">{formatPercent(item.shortage_probability)}</td>
-                  <td className="num">
-                    {item.lead_time_gap != null ? `${formatNumber(item.lead_time_gap, 1)} d` : 'N/A'}
+                  <td className="num whitespace-nowrap">
+                    <div>{item.lead_time_gap != null ? `${formatNumber(item.lead_time_gap, 1)}d` : 'N/A'}</div>
+                    <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
+                      {formatPercent(item.shortage_probability)}
+                    </div>
                   </td>
-                  <td className="num">{item.suggested_order_qty ?? 0}</td>
-                  <td className="num">{formatCurrency(item.estimated_cost)}</td>
-                  <td onClick={(e) => e.stopPropagation()}>
+                  <td className="num whitespace-nowrap">
+                    <div>{item.suggested_order_qty ?? 0}u</div>
+                    <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
+                      {formatCurrency(item.estimated_cost)}
+                    </div>
+                  </td>
+                  <td className="whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                     <button
                       type="button"
                       onClick={() =>
@@ -385,9 +399,9 @@ export function CommandCenter({
                           item.part_id
                         )
                       }
-                      className="btn-secondary"
+                      className="btn-secondary !px-2.5 !py-1 !text-[length:var(--text-xs)]"
                     >
-                      Ask AI
+                      Why?
                     </button>
                   </td>
                 </tr>
@@ -405,7 +419,7 @@ export function CommandCenter({
               Risk and heuristic downtime exposure trend
             </h2>
             <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-              Historical pre-cutoff progression of exposed assets and heuristic downtime exposure ($).
+              Pre-cutoff progression of exposed assets and heuristic downtime exposure ($)
             </p>
           </div>
         </div>

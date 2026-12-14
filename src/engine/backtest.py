@@ -243,10 +243,30 @@ def _simulate_policy_comparison(
         else:
             a_qty_map[pid] = 0
 
+    # Policy C decisions: standard Min/Max reorder rule (if available <= min_stock, order up to max_stock)
+    c_qty_map: dict[str, int] = {}
+    for _, row in init_inv_df.iterrows():
+        pid = str(row["part_id"])
+        p_info = parts_df[parts_df["part_id"] == pid].iloc[0]
+        vid = str(p_info["vendor_id"])
+        moq = int(v_map[vid]["min_order_qty"]) if vid in v_map else 1
+        avail = max(0.0, float(row["on_hand"]) - float(row["reserved_qty"])) + float(row["open_po_qty"])
+        min_s = float(row["min_stock"])
+        max_s = float(row["max_stock"])
+        if avail <= min_s:
+            raw_qty = max(int(np.ceil(max(0.0, max_s - avail))), moq)
+            cap = max(0, int(max_s) - int(avail))
+            c_qty_map[pid] = min(raw_qty, cap) if cap > 0 else 0
+        else:
+            c_qty_map[pid] = 0
+
+    expedite_rate = float(getattr(config, "EXPEDITE_PREMIUM_RATE", 0.35))
+
     def _run_sim(order_map: dict[str, int]) -> dict[str, Any]:
         stockouts = 0
         shortage_units = 0.0
         downtime_hours = 0.0
+        expedite_cost = 0.0
         ending_value = 0.0
 
         for _, row in init_inv_df.iterrows():
@@ -281,6 +301,7 @@ def _simulate_policy_comparison(
                         stockouts += 1
                         shortage_units += short
                         downtime_hours += short * repair_hrs
+                        expedite_cost += short * unit_cost * (1.0 + expedite_rate)
 
             ending_value += qty_on_hand * unit_cost
 
@@ -288,11 +309,13 @@ def _simulate_policy_comparison(
             "stockout_events": stockouts,
             "shortage_units": round(shortage_units, 2),
             "estimated_downtime_hours_exposure": round(downtime_hours, 2),
+            "estimated_expedite_cost": round(expedite_cost, 2),
             "ending_inventory_value": round(ending_value, 2),
         }
 
     return {
         "policy_a_historical_mean": _run_sim(a_qty_map),
+        "policy_c_minmax": _run_sim(c_qty_map),
         "policy_b_planner_mc_rop": _run_sim(b_qty_map),
         "used_historical_init_stock_proxy": used_synthetic_init,
         "note": "Synthetic supply/cost layers; comparative prototype benchmark only, not real procurement savings.",
@@ -424,22 +447,61 @@ def run_rolling_backtest(
     h_recs = [r["heuristic"]["topk_flag"]["recall"] for r in valid if r["heuristic"]["topk_flag"]["recall"] is not None]
     ml_precs = [r["ml_baseline"]["topk"]["precision"] for r in valid if r["ml_baseline"].get("trained") and r["ml_baseline"]["topk"]["precision"] is not None]
 
-    pol_a_stockouts = sum(r["policy_comparison"]["policy_a_historical_mean"]["stockout_events"] for r in valid if r.get("policy_comparison"))
-    pol_b_stockouts = sum(r["policy_comparison"]["policy_b_planner_mc_rop"]["stockout_events"] for r in valid if r.get("policy_comparison"))
+    pol_a_series = [r["policy_comparison"]["policy_a_historical_mean"]["stockout_events"] for r in valid if r.get("policy_comparison")]
+    pol_c_series = [r["policy_comparison"]["policy_c_minmax"]["stockout_events"] for r in valid if r.get("policy_comparison")]
+    pol_b_series = [r["policy_comparison"]["policy_b_planner_mc_rop"]["stockout_events"] for r in valid if r.get("policy_comparison")]
+
+    pol_a_stockouts = sum(pol_a_series)
+    pol_c_stockouts = sum(pol_c_series)
+    pol_b_stockouts = sum(pol_b_series)
     pol_a_dt = sum(r["policy_comparison"]["policy_a_historical_mean"]["estimated_downtime_hours_exposure"] for r in valid if r.get("policy_comparison"))
+    pol_c_dt = sum(r["policy_comparison"]["policy_c_minmax"]["estimated_downtime_hours_exposure"] for r in valid if r.get("policy_comparison"))
     pol_b_dt = sum(r["policy_comparison"]["policy_b_planner_mc_rop"]["estimated_downtime_hours_exposure"] for r in valid if r.get("policy_comparison"))
+    pol_a_exp = sum(r["policy_comparison"]["policy_a_historical_mean"]["estimated_expedite_cost"] for r in valid if r.get("policy_comparison"))
+    pol_c_exp = sum(r["policy_comparison"]["policy_c_minmax"]["estimated_expedite_cost"] for r in valid if r.get("policy_comparison"))
+    pol_b_exp = sum(r["policy_comparison"]["policy_b_planner_mc_rop"]["estimated_expedite_cost"] for r in valid if r.get("policy_comparison"))
+
+    cumulative_stockouts: list[dict[str, Any]] = []
+    cum_a = cum_c = cum_b = 0
+    for r in valid:
+        pc = r.get("policy_comparison")
+        if not pc:
+            continue
+        cum_a += int(pc["policy_a_historical_mean"]["stockout_events"])
+        cum_c += int(pc["policy_c_minmax"]["stockout_events"])
+        cum_b += int(pc["policy_b_planner_mc_rop"]["stockout_events"])
+        cumulative_stockouts.append(
+            {
+                "cutoff_date": str(r["as_of_date"]),
+                "policy_a_cum_stockouts": cum_a,
+                "policy_c_minmax_cum_stockouts": cum_c,
+                "policy_b_cum_stockouts": cum_b,
+            }
+        )
 
     return {
         "cutoffs": results,
+        "cumulative_stockouts": cumulative_stockouts,
         "summary": {
             "evaluated_cutoffs": [r["as_of_date"] for r in valid],
             "avg_heuristic_precision_at_k": round(float(np.mean(h_precs)), 4) if h_precs else None,
             "avg_heuristic_recall_at_k": round(float(np.mean(h_recs)), 4) if h_recs else None,
             "avg_ml_precision_at_k": round(float(np.mean(ml_precs)), 4) if ml_precs else None,
             "policy_a_total_stockouts": pol_a_stockouts,
+            "policy_c_minmax_total_stockouts": pol_c_stockouts,
             "policy_b_total_stockouts": pol_b_stockouts,
+            "policy_a_stockouts_mean": round(float(np.mean(pol_a_series)), 2) if pol_a_series else 0.0,
+            "policy_a_stockouts_std": round(float(np.std(pol_a_series)), 2) if pol_a_series else 0.0,
+            "policy_c_minmax_stockouts_mean": round(float(np.mean(pol_c_series)), 2) if pol_c_series else 0.0,
+            "policy_c_minmax_stockouts_std": round(float(np.std(pol_c_series)), 2) if pol_c_series else 0.0,
+            "policy_b_stockouts_mean": round(float(np.mean(pol_b_series)), 2) if pol_b_series else 0.0,
+            "policy_b_stockouts_std": round(float(np.std(pol_b_series)), 2) if pol_b_series else 0.0,
             "policy_a_total_downtime_hours": round(pol_a_dt, 2),
+            "policy_c_minmax_total_downtime_hours": round(pol_c_dt, 2),
             "policy_b_total_downtime_hours": round(pol_b_dt, 2),
+            "policy_a_total_expedite_cost": round(pol_a_exp, 2),
+            "policy_c_minmax_total_expedite_cost": round(pol_c_exp, 2),
+            "policy_b_total_expedite_cost": round(pol_b_exp, 2),
             "honest_caveat": "Thresholds and heuristic scores are not calibrated probabilities; supply/cost layers are synthetic.",
         },
     }

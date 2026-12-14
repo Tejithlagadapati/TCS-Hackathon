@@ -69,14 +69,32 @@ def test_openapi_and_swagger_docs(api_client: TestClient) -> None:
         "/api/brief",
     }
     assert expected_paths.issubset(set(spec["paths"].keys()))
+    chat_op = spec["paths"]["/api/chat"]["post"]
+    assert "scope_guard" in chat_op.get("description", "")
+    assert "offline" in chat_op.get("description", "")
+    assert "gemini" in chat_op.get("description", "")
+    chat_mode_schema = spec["components"]["schemas"]["ChatResponse"]["properties"]["mode"]
+    assert set(chat_mode_schema.get("enum", [])) == {"gemini", "offline", "scope_guard"}
 
 
-def test_health_and_dashboard(api_client: TestClient) -> None:
+def test_health_and_dashboard(api_client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    health_no_key = api_client.get("/api/health")
+    assert health_no_key.status_code == 200
+    h_no_key = health_no_key.json()
+    assert h_no_key["gemini_configured"] is False
+    assert h_no_key["gemini_model"] == ""
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-secret-key-never-expose")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.8-flash")
     health = api_client.get("/api/health")
     assert health.status_code == 200
     h_data = health.json()
     assert h_data["status"] == "ok"
     assert h_data["as_of_date"] == config.AS_OF_DATE
+    assert h_data["gemini_configured"] is True
+    assert h_data["gemini_model"] == "gemini-3.8-flash"
+    assert "test-secret-key-never-expose" not in health.text
     assert h_data["counts"]["assets"] > 0
     assert h_data["counts"]["parts"] > 0
 
@@ -241,13 +259,22 @@ def test_chat_offline_grounding_and_brief(
 
     chat_res = api_client.post(
         "/api/chat",
-        json={"query": "Why is PRT-101 prioritized and what do notes say?", "part_id": "PRT-101"},
+        json={
+            "query": "Why is PRT-101 prioritized and what do notes say?",
+            "history": [{"role": "user", "content": "Show current shortages"}],
+            "part_id": "PRT-101",
+            "asset_id": 3,
+        },
     )
     assert chat_res.status_code == 200
     chat = chat_res.json()
     assert chat["grounded"] is True
     assert chat["mode"] == "offline"
     assert len(chat["answer"]) > 10
+    assert isinstance(chat["agent_steps"], int)
+    assert isinstance(chat["citations"], list)
+    assert isinstance(chat["structured_actions"], list)
+    assert "mini_chart" in chat
     assert len(chat["tools_called"]) >= 1
 
     off_topic = api_client.post(

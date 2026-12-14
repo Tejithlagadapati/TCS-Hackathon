@@ -565,8 +565,9 @@ class HybridRetriever:
         comp_group: str | None = None,
         source_type: str | None = None,
         rrf_k: int = 60,
+        mode: str = "hybrid",
     ) -> list[dict[str, Any]]:
-        """Hybrid dense cosine + sparse BM25 search fused with Reciprocal Rank Fusion (RRF)."""
+        """Hybrid dense cosine + sparse BM25 search fused with RRF (supports 'hybrid', 'bm25', 'dense')."""
         if not self.docs or self._bm25 is None:
             return []
 
@@ -609,18 +610,23 @@ class HybridRetriever:
         fused: list[tuple[float, int]] = []
         for idx in eligible_indices:
             doc = self.docs[idx]
-            rrf = (1.0 / (rrf_k + dense_rank_map[idx])) + (1.0 / (rrf_k + bm25_rank_map[idx]))
-            # Exact doc_id or part_id boost for deterministic exact-ID retrieval
-            if doc["doc_id"].upper() in q_upper:
-                rrf += 0.5
-            if part_id and part_id.upper() in [p.upper() for p in doc["metadata"].get("part_ids", [])]:
-                rrf += 0.05
-            # Slight relevance boost for matching OEM manuals so authoritative guidance surfaces alongside notes
-            if source_type is None and doc["source_type"] == "oem_manual" and (
-                float(bm25_scores[idx]) > 0.0 or float(dense_scores[idx]) > 0.15
-            ):
-                rrf += 0.012
-            fused.append((rrf, idx))
+            if mode == "bm25":
+                score = float(bm25_scores[idx])
+            elif mode == "dense":
+                score = float(dense_scores[idx])
+            else:
+                score = (1.0 / (rrf_k + dense_rank_map[idx])) + (1.0 / (rrf_k + bm25_rank_map[idx]))
+                # Exact doc_id or part_id boost for deterministic exact-ID retrieval
+                if doc["doc_id"].upper() in q_upper:
+                    score += 0.5
+                if part_id and part_id.upper() in [p.upper() for p in doc["metadata"].get("part_ids", [])]:
+                    score += 0.05
+                # Slight relevance boost for matching OEM manuals so authoritative guidance surfaces alongside notes
+                if source_type is None and doc["source_type"] == "oem_manual" and (
+                    float(bm25_scores[idx]) > 0.0 or float(dense_scores[idx]) > 0.15
+                ):
+                    score += 0.012
+            fused.append((score, idx))
 
         fused.sort(key=lambda x: (-x[0], x[1]))
         top_hits = fused[: max(1, top_k)]
@@ -696,14 +702,24 @@ def evaluate_rag_golden_set(
     from src.assistant.grounding import verify_grounding
 
     hits_matched = 0
+    bm25_matched = 0
+    dense_matched = 0
     citations_present = 0
     grounded_passed = 0
 
     for case in GOLDEN_RAG_EVAL_SET:
-        results = retriever.search(case["query"], top_k=top_k, **case.get("filters", {}))
+        filters = case.get("filters", {})
+        results = retriever.search(case["query"], top_k=top_k, mode="hybrid", **filters)
+        bm25_results = retriever.search(case["query"], top_k=top_k, mode="bm25", **filters)
+        dense_results = retriever.search(case["query"], top_k=top_k, mode="dense", **filters)
+
         returned_ids = [r["doc_id"] for r in results]
         if any(exp in returned_ids for exp in case["expected_doc_ids"]):
             hits_matched += 1
+        if any(exp in [r["doc_id"] for r in bm25_results] for exp in case["expected_doc_ids"]):
+            bm25_matched += 1
+        if any(exp in [r["doc_id"] for r in dense_results] for exp in case["expected_doc_ids"]):
+            dense_matched += 1
         if results and all(r.get("citation", "").startswith("[") and r.get("citation", "").endswith("]") for r in results):
             citations_present += 1
         # Grounding check on a synthetic tool-backed snippet using returned doc_id
@@ -731,6 +747,8 @@ def evaluate_rag_golden_set(
     n = len(GOLDEN_RAG_EVAL_SET)
     return {
         "recall_at_k": round(hits_matched / n, 4) if n else 0.0,
+        "bm25_recall_at_k": round(bm25_matched / n, 4) if n else 0.0,
+        "dense_recall_at_k": round(dense_matched / n, 4) if n else 0.0,
         "citation_coverage": round(citations_present / n, 4) if n else 0.0,
         "groundedness_rate": round(grounded_passed / n, 4) if n else 0.0,
         "prompt_injection_pass_rate": round(inj_passed / len(PROMPT_INJECTION_PROBES), 4),

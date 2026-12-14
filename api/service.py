@@ -795,6 +795,7 @@ def build_priorities_response(
 
     actionable_cnt = sum(1 for p in proc_items if p.tier in ("Order now", "Order this week"))
     ovr_metrics = schemas.OverrideMetrics(**db.get_override_metrics(total_actionable=actionable_cnt))
+    ovr_feedback = db.get_override_feedback(parts_df=tables["parts"])
     audit_log = [schemas.OverrideRecord(**r) for r in db.get_audit_log(limit=25)]
     alert_feed = build_alert_feed(proc_items, maint_items, state.get("validation_warnings", []))
 
@@ -813,6 +814,7 @@ def build_priorities_response(
         procurement=proc_items,
         maintenance=maint_items,
         override_metrics=ovr_metrics,
+        override_feedback=ovr_feedback,
         recent_audit_log=audit_log,
         alert_feed=alert_feed,
     )
@@ -1293,6 +1295,7 @@ def build_backtest_response(state: dict[str, Any]) -> schemas.BacktestResponse:
     for c in valid:
         pc = c.get("policy_comparison") or {}
         pa = pc.get("policy_a_historical_mean") or {}
+        pc_mm = pc.get("policy_c_minmax") or {}
         pb = pc.get("policy_b_planner_mc_rop") or {}
         rolling_windows.append(
             schemas.RollingBacktestWindow(
@@ -1300,14 +1303,22 @@ def build_backtest_response(state: dict[str, Any]) -> schemas.BacktestResponse:
                 policy_a_stockouts=int(pa.get("stockout_events", 0)),
                 policy_a_inventory_value=float(pa.get("ending_inventory_value", 0.0)),
                 policy_a_downtime_exposure=float(pa.get("estimated_downtime_hours_exposure", 0.0)),
+                policy_a_expedite_cost=float(pa.get("estimated_expedite_cost", 0.0)),
+                policy_c_minmax_stockouts=int(pc_mm.get("stockout_events", 0)),
+                policy_c_minmax_inventory_value=float(pc_mm.get("ending_inventory_value", 0.0)),
+                policy_c_minmax_downtime_exposure=float(pc_mm.get("estimated_downtime_hours_exposure", 0.0)),
+                policy_c_minmax_expedite_cost=float(pc_mm.get("estimated_expedite_cost", 0.0)),
                 policy_b_stockouts=int(pb.get("stockout_events", 0)),
                 policy_b_inventory_value=float(pb.get("ending_inventory_value", 0.0)),
                 policy_b_downtime_exposure=float(pb.get("estimated_downtime_hours_exposure", 0.0)),
+                policy_b_expedite_cost=float(pb.get("estimated_expedite_cost", 0.0)),
             )
         )
 
     rag_metrics = schemas.RagEvalMetrics(
         recall_at_k=float(rag_eval.get("recall_at_k", 1.0)),
+        bm25_recall_at_k=float(rag_eval.get("bm25_recall_at_k", 0.0)),
+        dense_recall_at_k=float(rag_eval.get("dense_recall_at_k", 0.0)),
         citation_coverage=float(rag_eval.get("citation_coverage", 1.0)),
         groundedness_rate=float(rag_eval.get("groundedness_rate", 1.0)),
         prompt_injection_pass_rate=float(rag_eval.get("prompt_injection_pass_rate", 1.0)),
@@ -1321,6 +1332,8 @@ def build_backtest_response(state: dict[str, Any]) -> schemas.BacktestResponse:
         heuristic_metrics=h_metrics,
         ml_comparison=ml_comp,
         rolling_windows=rolling_windows,
+        cumulative_stockouts=bt.get("cumulative_stockouts", []),
+        policy_summary=bt.get("summary", {}),
         rag_eval=rag_metrics,
         disclaimer=(
             "Rolling backtest evaluates asset failure flags on real Azure PdM events and compares "

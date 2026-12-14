@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   Activity,
@@ -68,7 +68,14 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [mobileChatOpen, setMobileChatOpen] = useState(false);
+  const [copilotFullscreen, setCopilotFullscreen] = useState(false);
+
+  const isDesktopViewport =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(min-width: 1024px)').matches;
+
+  const activeViewLabel =
+    NAV_ITEMS.find((item) => item.route === route)?.label ?? 'Command Center';
 
   const handleNavClick = (target: WorkspaceRoute) => {
     onNavigate(target);
@@ -77,8 +84,27 @@ export function AppShell({
 
   const handleAskFromAnywhere = (prompt: string, partId?: string | null) => {
     onAskAI(prompt, partId);
-    setMobileChatOpen(true);
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches) {
+      setCopilotFullscreen(true);
+    }
   };
+
+  useEffect(() => {
+    if (!copilotFullscreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
+        setCopilotFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    const focusTimer = window.setTimeout(() => {
+      document.getElementById('copilot-query-fullscreen')?.focus();
+    }, 80);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.clearTimeout(focusTimer);
+    };
+  }, [copilotFullscreen]);
 
   const sidebarContent = (
     <nav aria-label="Workspace navigation" className="p-3 space-y-5">
@@ -112,6 +138,19 @@ export function AppShell({
           </ul>
         </div>
       ))}
+      <div className="pt-4 border-t border-[var(--color-rule)]">
+        <button
+          type="button"
+          onClick={() => {
+            setCopilotFullscreen(true);
+            setMobileNavOpen(false);
+          }}
+          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[var(--radius-input)] text-[length:var(--text-sm)] text-left cursor-pointer transition-colors duration-100 text-[var(--color-ink-2)] hover:bg-[var(--color-paper-2)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)] focus-visible:outline-offset-2"
+        >
+          <Bot className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">Copilot (full screen)</span>
+        </button>
+      </div>
     </nav>
   );
 
@@ -138,7 +177,7 @@ export function AppShell({
 
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-input)] bg-[var(--color-cotton)] border border-[var(--color-rule)] text-[length:var(--text-xs)] font-mono-num text-[var(--color-ink)]">
-            <CalendarClock className="w-3.5 h-3.5 text-[var(--color-muted)] shrink-0" aria-hidden="true" />
+            <CalendarClock className="w-3 h-3 text-[var(--color-muted)] shrink-0" aria-hidden="true" />
             <span>Cutoff {health?.as_of_date ?? '2015-10-31'}</span>
           </span>
 
@@ -153,9 +192,9 @@ export function AppShell({
 
           <button
             type="button"
-            onClick={() => setMobileChatOpen((v) => !v)}
-            className="btn-primary lg:hidden"
-            aria-label="Toggle AI planning copilot"
+            onClick={() => setCopilotFullscreen(true)}
+            className="btn-secondary lg:hidden"
+            aria-label="Open planning copilot"
           >
             <Bot className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Copilot</span>
@@ -165,8 +204,8 @@ export function AppShell({
 
       {/* Main 3-column workbench */}
       <div className="flex-1 flex min-h-0 relative">
-        {/* Desktop Left Sidebar */}
-        <aside className="hidden lg:block w-56 shrink-0 border-r border-[var(--color-rule)] bg-[var(--color-cotton)] overflow-y-auto">
+        {/* Desktop Left Sidebar (240px so all nav labels fit without truncation) */}
+        <aside className="hidden lg:block w-60 shrink-0 border-r border-[var(--color-rule)] bg-[var(--color-cotton)] overflow-y-auto">
           {sidebarContent}
         </aside>
 
@@ -201,33 +240,38 @@ export function AppShell({
         </main>
 
         {/* Desktop Persistent Right AI Assistant Panel (#9) */}
-        <aside className="hidden lg:block w-[350px] xl:w-[390px] shrink-0 h-full min-h-0">
+        <aside className="hidden lg:block w-[320px] xl:w-[360px] shrink-0 h-full min-h-0">
           <AiAssistantPanel
             geminiConfigured={Boolean(health?.gemini_configured)}
-            pendingPrompt={pendingPrompt}
+            geminiModel={health?.gemini_model ?? null}
+            selectedPartId={selectedPartId}
+            activeViewLabel={activeViewLabel}
+            pendingPrompt={copilotFullscreen || !isDesktopViewport ? null : pendingPrompt}
             onSelectPart={(pid) => onSelectPart(pid)}
           />
         </aside>
 
-        {/* Mobile AI Assistant Sheet */}
-        {mobileChatOpen ? (
-          <div className="fixed inset-0 z-[var(--z-modal)] flex justify-end lg:hidden">
-            <div
-              className="scrim-backdrop fixed inset-0"
-              onClick={() => setMobileChatOpen(false)}
-              aria-hidden="true"
+        {/* Full-screen AI Assistant overlay (menu entry + mobile top bar) */}
+        {copilotFullscreen ? (
+          <div
+            className="fixed inset-0 z-[var(--z-modal)]"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Planning Copilot"
+          >
+            <AiAssistantPanel
+              geminiConfigured={Boolean(health?.gemini_configured)}
+              geminiModel={health?.gemini_model ?? null}
+              selectedPartId={selectedPartId}
+              activeViewLabel={activeViewLabel}
+              pendingPrompt={pendingPrompt}
+              onSelectPart={(pid) => {
+                onSelectPart(pid);
+                setCopilotFullscreen(false);
+              }}
+              onClose={() => setCopilotFullscreen(false)}
+              fullscreen
             />
-            <div className="relative z-10 w-full max-w-[390px] h-full">
-              <AiAssistantPanel
-                geminiConfigured={Boolean(health?.gemini_configured)}
-                pendingPrompt={pendingPrompt}
-                onSelectPart={(pid) => {
-                  onSelectPart(pid);
-                  setMobileChatOpen(false);
-                }}
-                onCloseMobile={() => setMobileChatOpen(false)}
-              />
-            </div>
           </div>
         ) : null}
       </div>

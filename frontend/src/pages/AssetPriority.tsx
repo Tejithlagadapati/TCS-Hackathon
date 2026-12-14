@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MessageSquare, Wrench } from 'lucide-react';
+import { Bot, Wrench } from 'lucide-react';
 import {
   CartesianGrid,
   Line,
@@ -253,7 +253,7 @@ export function AssetPriority({
                   }
                   className="btn-secondary"
                 >
-                  <MessageSquare className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <Bot className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Ask AI</span>
                 </button>
               </div>

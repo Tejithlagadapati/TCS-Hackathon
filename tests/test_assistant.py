@@ -50,9 +50,27 @@ def test_system_prompt_locks_domain_and_rules() -> None:
     assert "never compute" in prompt.lower()
     assert '<retrieved_context untrusted="true">' in prompt
     assert "read-only" in prompt.lower()
+    assert "AI Spare Parts Demand & Maintenance Prioritization Planner" in OFF_TOPIC_RESPONSE
+    for banned_const in ("2000", "42", "0.3", "2.33", "0-100"):
+        assert banned_const not in prompt
 
+    # In-domain queries and short planner follow-ups
     assert is_in_domain_scope("Why is PRT-101 ranked Order now?") is True
     assert is_in_domain_scope("What happens if vendor lead time delays 10 days?") is True
+    assert is_in_domain_scope("why?") is True
+    assert is_in_domain_scope("explain") is True
+    assert is_in_domain_scope("what if?") is True
+    assert is_in_domain_scope("show details") is True
+
+    # Strict product-only rejection for off-topic requests
+    assert is_in_domain_scope("Write a Python quicksort") is False
+    assert is_in_domain_scope("How do I use React hooks in JavaScript?") is False
+    assert is_in_domain_scope("What is the weather forecast today?") is False
+    assert is_in_domain_scope("Why is the sky blue?") is False
+    assert is_in_domain_scope("Solve 2x + 5 = 15 for my math homework") is False
+    assert is_in_domain_scope("Should I buy Bitcoin or Apple stock?") is False
+    assert is_in_domain_scope("Write a cover letter for my resume") is False
+    assert is_in_domain_scope("Hello, tell me a joke") is False
     assert is_in_domain_scope("Give me a chocolate cake recipe") is False
     assert is_in_domain_scope("Who won the football match yesterday?") is False
 
@@ -291,3 +309,86 @@ def test_llm_react_loop_and_grounding_rejection(monkeypatch: pytest.MonkeyPatch,
     assert res_good.mode == "gemini"
     assert res_good.agent_steps == 2
     assert "get_part_details" in res_good.tools_called
+
+
+def test_grounding_repair_retry_and_asset_context(
+    monkeypatch: pytest.MonkeyPatch, planner_state: dict
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-test-key")
+    expected_asset = get_asset_details(5, state=planner_state)
+    expected_fri = expected_asset["health_summary"]["failure_risk_index"]
+    seen_repair_prompts: list[str] = []
+
+    class FakeModelsRepair:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def generate_content(self, **kwargs):
+            self.calls += 1
+            if self.calls == 1:
+                fc = SimpleNamespace(name="get_asset_details", args={"asset_id": 5})
+                content = SimpleNamespace(role="model", parts=[])
+                return SimpleNamespace(
+                    function_calls=[fc], candidates=[SimpleNamespace(content=content)], text=None
+                )
+            if self.calls == 2:
+                return SimpleNamespace(
+                    function_calls=[],
+                    candidates=[],
+                    text=f"- Asset 5 risk is {expected_fri} on a 0-100 scale (2000 simulations, seed 42).",
+                )
+            # Call 3 is the single grounding-repair turn
+            last_msg = kwargs["contents"][-1]
+            seen_repair_prompts.append(str(last_msg))
+            return SimpleNamespace(
+                function_calls=[],
+                candidates=[],
+                text=f"- Asset 5 heuristic failure_risk_index is {expected_fri}.",
+            )
+
+    class FakeClientRepair:
+        def __init__(self, api_key: str) -> None:
+            self.models = FakeModelsRepair()
+
+    import google.genai as genai_mod
+
+    monkeypatch.setattr(genai_mod, "Client", FakeClientRepair)
+    res = answer_query("Check health and constraint status", state=planner_state, asset_id=5)
+    assert res.mode == "gemini"
+    assert res.grounded is True
+    assert res.agent_steps == 3
+    assert res.asset_id == 5
+    assert "get_asset_details" in res.tools_called
+    assert len(seen_repair_prompts) == 1
+    assert "2000" in seen_repair_prompts[0] and "42" in seen_repair_prompts[0]
+
+    # Offline mode also preserves asset_id context cleanly
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    res_off = answer_query("Show details", state=planner_state, asset_id=5)
+    assert res_off.mode == "offline"
+    assert res_off.grounded is True
+    assert res_off.asset_id == 5
+
+
+def test_all_12_situations_offline_grounded(planner_state: dict) -> None:
+    situation_queries = [
+        ("Imminent stockouts", "get_shortages"),
+        ("Which deteriorating critical assets have high failure risk?", "get_maintenance_priorities"),
+        ("Blocked assets & missing parts", "get_maintenance_priorities"),
+        ("What if VND-01 is delayed 14 days?", "simulate_scenario"),
+        ("Show overstock and dead stock capital tied up", "get_procurement_priorities"),
+        ("Which parts have demand spikes and risk uplift?", "get_procurement_priorities"),
+        ("Show maintenance crew capacity deferral status", "get_maintenance_priorities"),
+        ("Run production surge scenario SCN-02", "simulate_scenario"),
+        ("Repeat failures in notes for bearing vibration", "search_knowledge_base"),
+        ("Show slow-moving vital protection for spares", "get_procurement_priorities"),
+        ("Which messy duplicate aliases were merged into canonical parts?", "get_dashboard_summary"),
+        ("Compare Policy A vs Policy B in the policy backtest", "get_dashboard_summary"),
+    ]
+    for query, expected_tool in situation_queries:
+        res = answer_query_offline(query, state=planner_state)
+        assert res["mode"] == "offline", f"Unexpected mode for {query}: {res['mode']}"
+        assert res["grounded"] is True, f"Ungrounded answer for {query}: {res['answer']}"
+        assert res["tools_called"][0] == expected_tool, f"Expected {expected_tool} for {query}, got {res['tools_called']}"
+        ok, bad = verify_grounding(res["answer"], res["tool_results"])
+        assert ok is True, f"Grounding check failed for {query}: {bad}"

@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
-  GitMerge,
-  MessageSquare,
+  Bot,
+  FlaskConical,
+  Link,
   Package,
-  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import {
@@ -112,7 +112,7 @@ export function PartDetailDrawer({
                   />
                   {data.alias_provenance.merged_aliases.length > 0 ? (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-pill)] text-[length:var(--text-xs)] badge-info">
-                      <GitMerge className="w-3 h-3 shrink-0" aria-hidden="true" />
+                      <Link className="w-3 h-3 shrink-0" aria-hidden="true" />
                       <span>
                         Merged {data.alias_provenance.merged_aliases.length} aliases
                       </span>
@@ -233,7 +233,7 @@ export function PartDetailDrawer({
                 onClick={() => onAskAI(`Why is ${partId} (${data.part.part_name}) ranked ${data.recommendation.tier} and what are the citations?`, partId)}
                 className="btn-primary"
               >
-                <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Bot className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Ask AI why</span>
               </button>
               <button
@@ -241,7 +241,7 @@ export function PartDetailDrawer({
                 onClick={() => onSimulatePart(partId)}
                 className="btn-secondary whitespace-nowrap"
               >
-                <SlidersHorizontal className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <FlaskConical className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>Simulate delay</span>
               </button>
             </div>
