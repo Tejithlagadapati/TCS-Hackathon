@@ -288,7 +288,7 @@ export function AppShell({
               aria-label="Open help assistant"
             >
               <Bot className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Copilot</span>
+              <span>Ask for help</span>
             </button>
           </div>
         </div>
@@ -326,7 +326,7 @@ export function AppShell({
             className="fixed inset-0 z-[var(--z-modal)]"
             role="dialog"
             aria-modal="true"
-            aria-label="Planning Copilot"
+            aria-label="Help assistant"
           >
             <Suspense
               fallback={<div className="fixed inset-0 z-[var(--z-modal)] bg-[var(--bg)]" />}
