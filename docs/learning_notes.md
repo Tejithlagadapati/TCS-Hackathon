@@ -55,3 +55,19 @@ In industrial planning, an LLM inventing a reorder quantity (`50` instead of `5`
 
 **Why it matters:**
 Planners can inspect why an item is flagged, test a supplier delay in What-If, log an override decision with a reason, and trace every number back to Python calculations and `[NOTE-...]` / `[OEM-MAN-...]` sources.
+
+---
+
+## 5. Frontend Redesign in cursor.com's Design Language (`frontend/src/`)
+
+**What was built:**
+- **Design-token analysis, not copy-paste:** Read cursor.com's live HTML/CSS and extracted their *design patterns* into `tokens.css` — warm near-black palette (`#14120b` bg, `#edecec` fg, `#1b1913..#2b2923` card stack), a single orange accent `#f54e00`, hairline borders as foreground-alpha (2.5%–20% opacity, never flat gray), pill buttons with a light-on-dark primary, the system font stack (webfont dependency removed → fully offline), 15px→16px responsive root type, and their signature spring easing `cubic-bezier(.25,1,.5,1)` at 140/250ms. Their logo, brand text, and marketing copy were not copied — only the pattern language.
+- **`AppShell.tsx` — cursor.com navbar pattern:** Replaced the left workspace rail with a seamless 56px sticky navbar: cube logo + wordmark left, three **flyout nav groups** (Workflow / Planning / Supply) centered with rotating carets and an orange route dot on the active group, and cutoff chip + provenance badge + a light pill "Copilot" CTA right. Mobile gets a full-screen overlay with staggered slide-in items. Flyouts close on outside-click, Escape, and selection.
+- **`index.css` — layered architecture (base/components/utilities cascade layers):** Every shared class restyled in the dark language: flat hairline cards, ghost secondary pills, raised `card-01` table header bands, tinted color-mix status badges, spring drawer, and a `page-enter` fade-rise on every route change. Kept the raised table header and `.figure-display` ideas from the concurrent "Field Ledger" edit, and defined its `--color-accent-hover` / `--color-rule-strong` tokens in the dark palette.
+- **Motion with restraint:** Only three keyframes (`navItemSlideIn`, `fadeIn`, `pageEnter`) — all transform/opacity, all behind the existing `prefers-reduced-motion` kill switch.
+
+**How it was verified:**
+`tsc -b && vite build` passes, plus a 17-point Playwright computed-style audit against the running app: body `rgb(20,18,11)`, 56px sticky header, pill CTAs (`999px`), light-on-dark primary `rgb(237,236,236)`, flyout card on `rgb(27,25,19)`, caret rotate matrix, hairline panel border `rgba(237,236,236,0.11)`, staggered mobile items (11 animating elements, 0.3s tail delay) — 17/17 pass.
+
+**Why it matters:**
+A hackathon judge forms an opinion in seconds; cursor.com's language (warm dark, hairline structure, spring micro-motion) reads as a polished modern product with zero new runtime dependencies. Design *patterns* are adopted, not brand assets — and all pages restyled automatically because every component already consumed shared CSS variables.

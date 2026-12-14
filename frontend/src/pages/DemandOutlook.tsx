@@ -53,7 +53,7 @@ export function DemandOutlook({
     load();
   }, []);
 
-  if (loading) return <LoadingPanel label="Running Croston-SBA and risk-uplifted demand forecast..." />;
+  if (loading) return <LoadingPanel label="Forecasting how many parts you will need..." />;
   if (error) return <ErrorPanel message={error} onRetry={load} />;
   if (!data) {
     return (
@@ -71,11 +71,12 @@ export function DemandOutlook({
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-[length:var(--text-2xl)] font-semibold text-[var(--color-ink)]">
+        <h1 className="text-[var(--color-ink)]">
           Demand Outlook
         </h1>
         <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-          Croston-SBA intermittent demand adjusted for scheduled line load and active asset failure risk as of{' '}
+          How many parts we expect to use each month, based on past usage, planned production,
+          and machine health. Data up to{' '}
           <span className="font-mono-num text-[var(--color-ink)]">{data.as_of_date}</span>.
         </p>
       </div>
@@ -83,32 +84,34 @@ export function DemandOutlook({
       {/* Accuracy & Spike KPI strip */}
       <section className="panel-surface grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-rule)]">
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Croston-SBA WAPE</div>
-          <div className="font-mono-num text-[length:var(--text-2xl)] font-semibold">
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Planner forecast error</div>
+          <div className="figure-display text-[length:var(--text-2xl)]">
             {data.wape != null ? formatPercent(data.wape, 1) : 'N/A'}
           </div>
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Rolling-origin pre-cutoff error</div>
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
+            Tested on past data — lower is better
+          </div>
         </div>
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Naive Mean WAPE</div>
-          <div className="font-mono-num text-[length:var(--text-2xl)] font-semibold">
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Simple average error</div>
+          <div className="figure-display text-[length:var(--text-2xl)]">
             {data.naive_wape != null ? formatPercent(data.naive_wape, 1) : 'N/A'}
           </div>
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Baseline historical average</div>
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">For comparison</div>
         </div>
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Ridge Regression WAPE</div>
-          <div className="font-mono-num text-[length:var(--text-2xl)] font-semibold">
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">ML model error</div>
+          <div className="figure-display text-[length:var(--text-2xl)]">
             {data.ridge_wape != null ? formatPercent(data.ridge_wape, 1) : 'N/A'}
           </div>
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">ML regression benchmark</div>
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Machine-learning comparison</div>
         </div>
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Demand spike flags</div>
-          <div className="font-mono-num text-[length:var(--text-2xl)] font-semibold">
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Parts with rising demand</div>
+          <div className="figure-display text-[length:var(--text-2xl)]">
             {data.spike_parts_count}
           </div>
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Parts above recent baseline</div>
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Being used more than usual</div>
         </div>
       </section>
 
@@ -116,7 +119,7 @@ export function DemandOutlook({
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <section className="panel-surface p-5 space-y-3 min-w-0">
           <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-            Actual vs. P50 / P90 demand forecast
+            Real usage vs. forecast
           </h2>
           <div className="h-60 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -129,7 +132,7 @@ export function DemandOutlook({
                 <Area
                   type="monotone"
                   dataKey="predicted_p90"
-                  name="P90 upper band"
+                  name="High estimate (P90)"
                   stroke="var(--color-chart-tertiary)"
                   fill="var(--color-chart-band)"
                   strokeWidth={1.5}
@@ -137,7 +140,7 @@ export function DemandOutlook({
                 <Line
                   type="monotone"
                   dataKey="predicted_p50"
-                  name="P50 forecast"
+                  name="Best estimate (P50)"
                   stroke="var(--color-chart-primary)"
                   strokeWidth={2}
                   dot={false}
@@ -157,7 +160,7 @@ export function DemandOutlook({
 
         <section className="panel-surface p-5 space-y-3 min-w-0">
           <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-            Demand decomposition: base vs. load vs. asset risk uplift
+            What drives the forecast
           </h2>
           <div className="h-60 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -167,9 +170,9 @@ export function DemandOutlook({
                 <YAxis tick={{ fill: 'var(--color-muted)', fontSize: 11 }} width={36} />
                 <Tooltip />
                 <Legend />
-                <Bar dataKey="base_component" stackId="a" name="Base (Croston)" fill="var(--color-chart-secondary)" />
-                <Bar dataKey="load_uplift_component" stackId="a" name="Schedule load uplift" fill="var(--color-chart-tertiary)" />
-                <Bar dataKey="risk_uplift_component" stackId="a" name="Asset risk uplift" fill="var(--color-chart-primary)" />
+                <Bar dataKey="base_component" stackId="a" name="Normal usage" fill="var(--color-chart-secondary)" />
+                <Bar dataKey="load_uplift_component" stackId="a" name="Extra from production plans" fill="var(--color-chart-tertiary)" />
+                <Bar dataKey="risk_uplift_component" stackId="a" name="Extra from machine risk" fill="var(--color-chart-primary)" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -179,17 +182,17 @@ export function DemandOutlook({
       {/* Line demand summary */}
       <section className="panel-surface p-5 space-y-3">
         <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-          Demand by production line
+          Expected usage by production line
         </h2>
         <div className="overflow-x-auto">
           <table className="planner-table">
             <thead>
               <tr>
                 <th>Line</th>
-                <th className="num">Base daily demand</th>
-                <th className="num">Risk-adjusted daily</th>
-                <th className="num">Avg load factor</th>
-                <th className="num">Spike parts</th>
+                <th className="num">Normal daily use</th>
+                <th className="num">Adjusted daily use</th>
+                <th className="num">Production load</th>
+                <th className="num">Rising parts</th>
               </tr>
             </thead>
             <tbody>
@@ -211,7 +214,7 @@ export function DemandOutlook({
       <section className="panel-surface p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-            Part-level forecast and risk uplift
+            Forecast by part
           </h2>
           <label className="inline-flex items-center gap-2 text-[length:var(--text-sm)] cursor-pointer">
             <input
@@ -220,7 +223,7 @@ export function DemandOutlook({
               onChange={(e) => setOnlySpikes(e.target.checked)}
               className="accent-[var(--color-accent-2)]"
             />
-            <span>Show spike flags only</span>
+            <span>Only show parts with rising demand</span>
           </label>
         </div>
 
@@ -231,12 +234,12 @@ export function DemandOutlook({
                 <th>Part</th>
                 <th>Class</th>
                 <th>Method</th>
-                <th className="num">Base (/d)</th>
-                <th className="num">Load uplift</th>
-                <th className="num">Risk uplift</th>
-                <th className="num">P50 (/d)</th>
-                <th className="num">P90 (/d)</th>
-                <th>Spike</th>
+                <th className="num">Normal (/day)</th>
+                <th className="num">+ Production</th>
+                <th className="num">+ Machine risk</th>
+                <th className="num">Expected (/day)</th>
+                <th className="num">High case (/day)</th>
+                <th>Trend</th>
               </tr>
             </thead>
             <tbody>
@@ -263,7 +266,7 @@ export function DemandOutlook({
                   <td className="num">{formatNumber(p.p90_demand, 3)}</td>
                   <td>
                     {p.spike_flag ? (
-                      <StatusBadge tone="amber" label={`Spike (${formatNumber(p.spike_ratio, 1)}x)`} />
+                      <StatusBadge tone="amber" label={`Rising (${formatNumber(p.spike_ratio, 1)}x)`} />
                     ) : (
                       <StatusBadge tone="green" label="Normal" />
                     )}
@@ -276,11 +279,11 @@ export function DemandOutlook({
       </section>
 
       <ActionFooter
-        headline="Stress-test demand spikes in the What-If Simulator"
-        guidance="Parts with active risk uplift or spike flags can push safety stock above current inventory."
-        primaryLabel="Open What-If Simulator"
+        headline="Test a demand jump before it happens"
+        guidance="If usage keeps rising, current stock may not be enough. See what a jump would do in the simulator."
+        primaryLabel="Open the simulator"
         onPrimaryAction={() => onNavigate('/what-if')}
-        aiPrompt="Which parts show recent demand spikes or high risk-driven demand uplift?"
+        aiPrompt="Which parts are being used more than usual, and should we order more?"
         onAskAI={(p) => onAskAI(p, null)}
       />
     </div>

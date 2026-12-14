@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 import os
+import threading
 from typing import Any
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 import pandas as pd
 
@@ -48,7 +50,21 @@ def _get_state() -> dict[str, Any]:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     load_dotenv(dotenv_path=_ENV_PATH)
-    _get_state()
+    state = _get_state()
+
+    def _warm_slow_endpoints() -> None:
+        # Warm the fast dashboard first (most-visited page), then the slow
+        # backtest (~17s), so both are cached before a user opens them.
+        try:
+            service.build_dashboard_response(state)
+        except Exception as exc:  # pragma: no cover - surfaced on first request
+            print(f"[warmup] dashboard cache build failed: {exc}")
+        try:
+            service.build_backtest_response(state)
+        except Exception as exc:  # pragma: no cover - surfaced on first request
+            print(f"[warmup] backtest cache build failed: {exc}")
+
+    threading.Thread(target=_warm_slow_endpoints, daemon=True).start()
     yield
 
 
@@ -78,6 +94,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# Compress JSON table payloads over the wire; added after CORS so gzip wraps it.
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 
 @app.get("/api/health", response_model=schemas.HealthResponse, tags=["Health"])
@@ -219,6 +237,8 @@ def post_override(payload: schemas.OverrideRequest) -> schemas.OverrideResponse:
         planner_name=payload.planner_name,
         reason_code=payload.reason_code,
     )
+    # The dashboard shows override state + the override_rate KPI, so drop its cache.
+    state.pop("dashboard_cache", None)
     recs = state["pipeline"]["procurement_recommendations"]
     actionable_cnt = sum(1 for r in recs if r.get("tier") in ("Order now", "Order this week"))
     metrics = db.get_override_metrics(total_actionable=actionable_cnt)

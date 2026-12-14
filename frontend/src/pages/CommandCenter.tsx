@@ -53,7 +53,7 @@ export function CommandCenter({
     load();
   }, []);
 
-  if (loading) return <LoadingPanel label="Computing plant risk and procurement KPIs..." />;
+  if (loading) return <LoadingPanel label="Loading today's plan..." />;
   if (error) return <ErrorPanel message={error} onRetry={load} />;
   if (!data) {
     return (
@@ -80,11 +80,12 @@ export function CommandCenter({
       {/* Page Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <h1 className="text-[length:var(--text-2xl)] font-semibold text-[var(--color-ink)]">
+          <h1 className="text-[var(--color-ink)]">
             Command Center
           </h1>
           <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-            Plant-wide spare parts exposure, asset failure risk, and urgent actions as of{' '}
+            What needs your attention today: parts to order, machines at risk, and urgent
+            actions. Data up to{' '}
             <span className="font-mono-num text-[var(--color-ink)]">{data.as_of_date}</span>
           </p>
         </div>
@@ -116,58 +117,58 @@ export function CommandCenter({
       {/* Primary KPI Strip (single surface divided by hairlines, clickable figures) */}
       <section aria-label="Key planner metrics" className="panel-surface grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-rule)]">
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Order now parts</div>
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Parts to order now</div>
           <button
             type="button"
             onClick={() => onNavigate('/reorder')}
-            className="metric-link font-mono-num text-[length:var(--text-2xl)] font-semibold"
+            className="metric-link figure-display text-[length:var(--text-2xl)]"
           >
             {data.kpis.order_now_count}
           </button>
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            Plus {data.kpis.order_this_week_count} due this week (of {data.kpis.total_parts} SKUs)
+            Plus {data.kpis.order_this_week_count} more due this week ({data.kpis.total_parts} parts tracked)
           </div>
         </div>
 
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Suggested reorder spend</div>
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Cost of suggested orders</div>
           <button
             type="button"
             onClick={() => onNavigate('/reorder')}
-            className="metric-link font-mono-num text-[length:var(--text-2xl)] font-semibold"
+            className="metric-link figure-display text-[length:var(--text-2xl)]"
           >
             {formatCurrency(data.kpis.total_suggested_spend)}
           </button>
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            Avg shortage prob {formatPercent(data.kpis.avg_shortage_probability)}
+            Average chance of running short: {formatPercent(data.kpis.avg_shortage_probability)}
           </div>
         </div>
 
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Assets at risk / blocked</div>
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Machines at risk / on hold</div>
           <button
             type="button"
             onClick={() => onNavigate('/assets')}
-            className="metric-link font-mono-num text-[length:var(--text-2xl)] font-semibold"
+            className="metric-link figure-display text-[length:var(--text-2xl)]"
           >
             {data.kpis.active_risk_assets_count} / {data.kpis.blocked_assets_count}
           </button>
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            {data.kpis.constrained_assets_count} constrained by stock or crew
+            {data.kpis.constrained_assets_count} more held back by parts or crew time
           </div>
         </div>
 
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Heuristic downtime exposure</div>
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Downtime cost at risk (estimate)</div>
           <button
             type="button"
             onClick={() => onNavigate('/what-if')}
-            className="metric-link font-mono-num text-[length:var(--text-2xl)] font-semibold"
+            className="metric-link figure-display text-[length:var(--text-2xl)]"
           >
             {formatCurrency(data.kpis.total_downtime_exposure)}
           </button>
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            Excess capital {formatCurrency(data.kpis.capital_tied_up)} ({data.kpis.overstock_review_count} overstock)
+            {formatCurrency(data.kpis.capital_tied_up)} sits in extra stock ({data.kpis.overstock_review_count} parts)
           </div>
         </div>
       </section>
@@ -179,10 +180,11 @@ export function CommandCenter({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-                Line by criticality risk heatmap
+                Machine risk by line and group
               </h2>
               <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                Heuristic failure-risk index (0 to 1) across production lines and asset tiers
+                Risk score 0 to 1 for each production line and machine group. Higher means more
+                likely to fail soon — a rough guide, not a guarantee.
               </p>
             </div>
             <button
@@ -190,12 +192,12 @@ export function CommandCenter({
               onClick={() => onNavigate('/assets')}
               className="metric-link text-[length:var(--text-xs)]"
             >
-              Inspect asset queue
+              View machine list
             </button>
           </div>
 
           {lines.length === 0 ? (
-            <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">No heatmap cells returned.</p>
+            <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">No machine risk data.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="planner-table">
@@ -203,7 +205,7 @@ export function CommandCenter({
                   <tr>
                     <th>Line</th>
                     {criticalities.map((c) => (
-                      <th key={c}>Criticality {c}</th>
+                      <th key={c}>Group {c}</th>
                     ))}
                   </tr>
                 </thead>
@@ -256,10 +258,10 @@ export function CommandCenter({
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-                Active alert feed
+                Alerts right now
               </h2>
               <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                Click any alert to open part details or ask the copilot
+                Click an alert to see part details, or ask why it fired
               </p>
             </div>
             <span className="font-mono-num text-[length:var(--text-xs)] text-[var(--color-muted)]">
@@ -269,7 +271,7 @@ export function CommandCenter({
 
           {data.alert_feed.length === 0 ? (
             <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-              No active threshold breaches at cutoff.
+              Nothing urgent right now.
             </p>
           ) : (
             <ul className="space-y-2.5 list-none m-0 p-0 max-h-[340px] overflow-y-auto">
@@ -326,7 +328,7 @@ export function CommandCenter({
               Top urgent actions
             </h2>
             <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-              Highest-priority procurement reorders and blocked maintenance checks; click any row to inspect
+              The most urgent buys and repairs. Click a row for details.
             </p>
           </div>
           <button
@@ -334,7 +336,7 @@ export function CommandCenter({
             onClick={() => onNavigate('/reorder')}
             className="metric-link text-[length:var(--text-xs)]"
           >
-            View full reorder queue
+            See the full buy list
           </button>
         </div>
 
@@ -344,9 +346,9 @@ export function CommandCenter({
               <tr>
                 <th>Item</th>
                 <th>Tier / Score</th>
-                <th className="num">Gap / Prob</th>
+                <th className="num">Timing / Risk</th>
                 <th className="num">Order</th>
-                <th>Explain</th>
+                <th>Why?</th>
               </tr>
             </thead>
             <tbody>
@@ -416,10 +418,10 @@ export function CommandCenter({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-              Risk and heuristic downtime exposure trend
+              Downtime cost at risk over time
             </h2>
             <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-              Pre-cutoff progression of exposed assets and heuristic downtime exposure ($)
+              Estimated cost if flagged shortages happen, tracked up to the cutoff date
             </p>
           </div>
         </div>
@@ -443,7 +445,7 @@ export function CommandCenter({
               <Line
                 type="monotone"
                 dataKey="projected_exposure"
-                name="Heuristic downtime exposure ($)"
+                name="Downtime cost at risk ($) — estimate"
                 stroke="var(--color-chart-primary)"
                 strokeWidth={2}
                 dot={false}
@@ -456,13 +458,13 @@ export function CommandCenter({
       <ActionFooter
         headline={
           topUrgent
-            ? `Review ${topUrgent.title} (${topUrgent.tier_or_status})`
-            : 'Review prioritized procurement and asset queues'
+            ? `Review ${topUrgent.title} (${topUrgent.tier_or_status}) first`
+            : 'Review the most urgent parts and machines first'
         }
-        guidance={`${data.kpis.order_now_count} parts require immediate ordering and ${data.kpis.blocked_assets_count} assets are currently blocked by missing stock. Approve or adjust order quantities in the Reorder Planner.`}
-        primaryLabel="Review reorder queue"
+        guidance={`${data.kpis.order_now_count} parts need to be ordered now, and ${data.kpis.blocked_assets_count} repairs are waiting on missing parts. Go to the Reorder Planner to approve or change order amounts.`}
+        primaryLabel="Open the buy list"
         onPrimaryAction={() => onNavigate('/reorder')}
-        aiPrompt="Give me the top 3 urgent spare parts and blocked maintenance assets to act on today."
+        aiPrompt="What are the top 3 parts to order and machines to check today?"
         onAskAI={(p) => onAskAI(p, null)}
       />
     </div>

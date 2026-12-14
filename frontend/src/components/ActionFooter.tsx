@@ -22,12 +22,12 @@ export function ActionFooter({
 }: ActionFooterProps) {
   return (
     <section
-      aria-label="Recommended next action"
+      aria-label="What to do next"
       className="board-band p-5 mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
     >
       <div className="min-w-0 space-y-1">
         <h2 className="text-[length:var(--text-lg)] font-semibold text-[var(--color-board-type)]">
-          What should I do? {headline}
+          What should I do next? {headline}
         </h2>
         <p className="text-[length:var(--text-sm)] text-[var(--color-paper-2)] max-w-[65ch]">
           {guidance}
@@ -43,7 +43,7 @@ export function ActionFooter({
             className="btn-secondary"
           >
             <Bot className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Ask AI why</span>
+            <span>Ask why</span>
           </button>
         ) : null}
         {primaryLabel && onPrimaryAction ? (

@@ -52,7 +52,7 @@ export function SupplierPerformance({
     load();
   }, []);
 
-  if (loading) return <LoadingPanel label="Loading vendor lead times and exposure metrics..." />;
+  if (loading) return <LoadingPanel label="Loading supplier delivery times..." />;
   if (error) return <ErrorPanel message={error} onRetry={load} />;
   if (!data || data.items.length === 0) {
     return (
@@ -68,18 +68,19 @@ export function SupplierPerformance({
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-[length:var(--text-2xl)] font-semibold text-[var(--color-ink)]">
+        <h1 className="text-[var(--color-ink)]">
           Supplier Performance
         </h1>
         <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-          Vendor lead-time mean vs. standard deviation, on-time delivery rate, and exposed downstream parts ({data.total_vendors} vendors).
+          How fast and how reliable each supplier is, and which parts depend on them
+          ({data.total_vendors} suppliers).
         </p>
       </div>
 
       {/* Lead-time variability chart */}
       <section className="panel-surface p-5 space-y-3 min-w-0">
         <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-          Vendor lead-time mean vs. variability (days)
+          Typical vs. unpredictable delivery time (days)
         </h2>
         <div className="h-56 w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%">
@@ -89,8 +90,8 @@ export function SupplierPerformance({
               <YAxis tick={{ fill: 'var(--color-muted)', fontSize: 11 }} width={36} />
               <Tooltip />
               <Legend />
-              <Bar dataKey="lead_time_mean_days" name="Mean lead time (d)" fill="var(--color-chart-secondary)" maxBarSize={24} />
-              <Bar dataKey="lead_time_std_days" name="Lead-time std (d)" fill="var(--color-chart-primary)" maxBarSize={24} />
+              <Bar dataKey="lead_time_mean_days" name="Typical delivery (days)" fill="var(--color-chart-secondary)" maxBarSize={24} />
+              <Bar dataKey="lead_time_std_days" name="Unpredictability (days)" fill="var(--color-chart-primary)" maxBarSize={24} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -101,14 +102,14 @@ export function SupplierPerformance({
         <table className="planner-table">
           <thead>
             <tr>
-              <th>Vendor</th>
+              <th>Supplier</th>
               <th>Risk</th>
-              <th className="num">Lead time (mean / std)</th>
+              <th className="num">Delivery (typical / varies)</th>
               <th className="num">On-time rate</th>
-              <th className="num">MOQ</th>
-              <th className="num">Open / Overdue POs</th>
-              <th>Exposed parts</th>
-              <th>Stress test</th>
+              <th className="num">Min. order</th>
+              <th className="num">Open / Late orders</th>
+              <th>Parts at risk</th>
+              <th>Try a delay</th>
             </tr>
           </thead>
           <tbody>
@@ -120,7 +121,7 @@ export function SupplierPerformance({
                   </div>
                   <div className="font-medium text-[var(--color-ink)]">{v.vendor_name}</div>
                   <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                    {v.parts_supplied_count} parts, {v.exposed_assets_count} exposed assets
+                    {v.parts_supplied_count} parts · {v.exposed_assets_count} machines depend on it
                   </div>
                 </td>
                 <td>
@@ -156,7 +157,7 @@ export function SupplierPerformance({
                       className="btn-secondary"
                     >
                       <FlaskConical className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Simulate delay</span>
+                      <span>Test a delay</span>
                     </button>
                   ) : null}
                 </td>
@@ -167,11 +168,11 @@ export function SupplierPerformance({
       </section>
 
       <ActionFooter
-        headline="Test vendor delay impact before open POs slip"
-        guidance="High lead-time variability directly inflates safety stock and Monte Carlo shortage probability."
-        primaryLabel="Open What-If Simulator"
+        headline="See what a late delivery would cost you"
+        guidance="Unreliable delivery times force you to keep more stock on hand. Test the impact before it happens."
+        primaryLabel="Open the simulator"
         onPrimaryAction={() => onNavigate('/what-if')}
-        aiPrompt="Which suppliers have overdue POs or high lead-time variability exposing critical parts?"
+        aiPrompt="Which suppliers have late orders or unpredictable delivery, and which parts are at risk because of them?"
         onAskAI={(p) => onAskAI(p, null)}
       />
     </div>

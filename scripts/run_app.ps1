@@ -39,6 +39,31 @@ $ApiProc = Start-Process -FilePath $PythonExe `
     -PassThru `
     -NoNewWindow
 
+# Gate the UI on backend readiness: startup builds the engine, ML model, and
+# RAG index (~10-40s), and Vite's /api proxy 502s until uvicorn is listening.
+$HealthUrl = "http://127.0.0.1:$ApiPort/api/health"
+$Deadline = (Get-Date).AddSeconds(120)
+$ApiReady = $false
+Write-Host "Waiting for API at $HealthUrl (engine + model warm-up)..." -ForegroundColor Cyan
+while ((Get-Date) -lt $Deadline) {
+    if ($ApiProc.HasExited) {
+        Write-Host "Backend exited during startup (code $($ApiProc.ExitCode)); see its output above." -ForegroundColor Red
+        exit 1
+    }
+    try {
+        $resp = Invoke-WebRequest -UseBasicParsing -Uri $HealthUrl -TimeoutSec 2
+        if ($resp.StatusCode -eq 200) { $ApiReady = $true; break }
+    } catch {
+        Start-Sleep -Milliseconds 800
+    }
+}
+if (-not $ApiReady) {
+    Write-Host "API did not become healthy within 120s; stopping backend." -ForegroundColor Red
+    if (-not $ApiProc.HasExited) { Stop-Process -Id $ApiProc.Id -Force -ErrorAction SilentlyContinue }
+    exit 1
+}
+Write-Host "API ready - starting Vite." -ForegroundColor Green
+
 try {
     if (-not (Test-Path (Join-Path $RootDir "frontend\node_modules"))) {
         Write-Host "Installing frontend dependencies..." -ForegroundColor Yellow

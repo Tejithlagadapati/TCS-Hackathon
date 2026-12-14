@@ -345,6 +345,17 @@ def build_alert_feed(
 
 
 def build_dashboard_response(state: dict[str, Any]) -> schemas.DashboardResponse:
+    """Compute the dashboard once and cache it in state (~0.9s to build).
+
+    The cache is dropped by POST /api/overrides because the dashboard shows
+    per-part override state and the override_rate KPI.
+    """
+    if "dashboard_cache" not in state:
+        state["dashboard_cache"] = _build_dashboard_uncached(state)
+    return state["dashboard_cache"]
+
+
+def _build_dashboard_uncached(state: dict[str, Any]) -> schemas.DashboardResponse:
     tables = state["tables"]
     pipeline = state["pipeline"]
     as_of_date = str(state["as_of_date"])

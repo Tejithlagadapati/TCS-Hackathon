@@ -110,6 +110,25 @@ def test_health_and_dashboard(api_client: TestClient, monkeypatch: pytest.Monkey
     assert "heuristic" in d_data["disclaimer"].lower()
 
 
+def test_dashboard_cache_invalidated_by_override(api_client: TestClient) -> None:
+    """The dashboard is cached in state for speed; a saved override must drop
+    that cache so the override_rate KPI stays fresh (regression: a stale cache
+    would keep reporting 0.0 after a planner edit)."""
+    first = api_client.get("/api/dashboard").json()
+    assert first["kpis"]["override_rate"] == 0.0
+
+    prio = api_client.get("/api/priorities").json()
+    target_pid = prio["procurement"][0]["part_id"]
+    r = api_client.post(
+        "/api/overrides",
+        json={"part_id": target_pid, "action": "edit", "edited_qty": 3, "reason": "Cache staleness check"},
+    )
+    assert r.status_code == 200
+
+    second = api_client.get("/api/dashboard").json()
+    assert second["kpis"]["override_rate"] == 1.0
+
+
 def test_parts_list_and_detail(api_client: TestClient) -> None:
     parts_res = api_client.get("/api/parts")
     assert parts_res.status_code == 200

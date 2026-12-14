@@ -1,6 +1,6 @@
 import { AlertCircle, RefreshCw, Inbox } from 'lucide-react';
 
-export function LoadingPanel({ label = 'Loading planner data...' }: { label?: string }) {
+export function LoadingPanel({ label = 'Loading...' }: { label?: string }) {
   return (
     <div className="panel-surface p-6 space-y-4" role="status" aria-live="polite">
       <div className="flex items-center justify-between gap-4">
@@ -20,7 +20,7 @@ export function LoadingPanel({ label = 'Loading planner data...' }: { label?: st
 }
 
 export function ErrorPanel({
-  title = 'Unable to load planner data',
+  title = 'Could not load this page',
   message,
   onRetry,
 }: {
@@ -45,7 +45,7 @@ export function ErrorPanel({
       {onRetry ? (
         <button type="button" onClick={onRetry} className="btn-secondary">
           <RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>Retry request</span>
+          <span>Try again</span>
         </button>
       ) : null}
     </div>

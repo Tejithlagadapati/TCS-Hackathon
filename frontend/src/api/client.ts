@@ -20,6 +20,8 @@ import type {
   SuppliersResponse,
 } from '../types/planner';
 
+import { cachedGet, clearApiCache } from './httpCache';
+
 const API_BASE = '/api';
 
 export class ApiError extends Error {
@@ -33,14 +35,23 @@ export class ApiError extends Error {
   }
 }
 
-async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
-    },
-  });
+async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      ...init,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(init?.headers ?? {}),
+      },
+    });
+  } catch {
+    // Network-level failure (backend down, restart window): say it plainly.
+    throw new ApiError(
+      0,
+      'Cannot reach the planner API. Is the backend running on port 8000?'
+    );
+  }
 
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;
@@ -54,6 +65,40 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   return (await res.json()) as T;
+}
+
+/**
+ * GET-only auto-retry. While the backend is starting up (or restarting), the
+ * Vite proxy answers 502/503/504 and fetch throws network errors. Retrying a
+ * GET is always safe; POSTs are never retried because they mutate planner
+ * state (an override must not be saved twice).
+ */
+const RETRYABLE_STATUSES = new Set([0, 502, 503, 504]);
+const GET_RETRY_DELAYS_MS = [400, 800, 1600];
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function fetchJsonWithGetRetry<T>(url: string, init?: RequestInit): Promise<T> {
+  let lastError: ApiError | null = null;
+  for (let attempt = 0; attempt <= GET_RETRY_DELAYS_MS.length; attempt++) {
+    if (attempt > 0) await sleep(GET_RETRY_DELAYS_MS[attempt - 1]);
+    try {
+      return await fetchJson<T>(url, init);
+    } catch (err) {
+      if (!(err instanceof ApiError) || !RETRYABLE_STATUSES.has(err.status)) throw err;
+      lastError = err;
+    }
+  }
+  throw lastError ?? new ApiError(0, 'Cannot reach the planner API.');
+}
+
+async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const method = (init?.method ?? 'GET').toUpperCase();
+  const url = `${API_BASE}${path}`;
+  if (method === 'GET') {
+    return cachedGet<T>(url, () => fetchJsonWithGetRetry<T>(url, init));
+  }
+  return fetchJson<T>(url, init);
 }
 
 export interface PrioritiesQuery {
@@ -91,6 +136,9 @@ export const plannerApi = {
     requestJson<OverrideResponse>('/overrides', {
       method: 'POST',
       body: JSON.stringify(payload),
+    }).then((res) => {
+      clearApiCache();
+      return res;
     }),
 
   getDemand: () => requestJson<DemandOutlookResponse>('/demand'),

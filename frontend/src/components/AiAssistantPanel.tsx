@@ -239,14 +239,18 @@ export function AiAssistantPanel({
 
   function handleCopyBrief() {
     if (!brief) return;
-    navigator.clipboard.writeText(brief.markdown);
-    setCopiedBrief(true);
+    navigator.clipboard
+      .writeText(brief.markdown)
+      .then(() => setCopiedBrief(true))
+      .catch(() => setCopiedBrief(false));
     setTimeout(() => setCopiedBrief(false), 2000);
   }
 
   function handleCopyTurn(turn: ChatTurn) {
-    navigator.clipboard.writeText(turn.content);
-    setCopiedTurnId(turn.id);
+    navigator.clipboard
+      .writeText(turn.content)
+      .then(() => setCopiedTurnId(turn.id))
+      .catch(() => setCopiedTurnId(null));
     setTimeout(() => setCopiedTurnId(null), 2000);
   }
 
@@ -471,12 +475,20 @@ export function AiAssistantPanel({
       {/* Product-only situation chips */}
       <div
         aria-label="Product situation prompts"
-        className="px-4 py-2.5 border-b border-[var(--color-rule)] bg-[var(--color-paper)] space-y-1.5"
+        className="px-4 py-2 border-b border-[var(--color-rule)] bg-[var(--color-paper)] space-y-1.5 shrink-0"
       >
-        <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-          Planner situations
-        </div>
-        <div className="flex flex-wrap gap-1.5">
+        {turns.some((t) => t.role === 'user') ? null : (
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
+            Planner situations
+          </div>
+        )}
+        <div
+          className={
+            turns.some((t) => t.role === 'user')
+              ? 'flex flex-nowrap gap-1.5 overflow-x-auto pb-1 [&>button]:whitespace-nowrap [&>button]:shrink-0'
+              : 'flex flex-wrap gap-1.5'
+          }
+        >
           {SITUATION_CHIPS.map((chip) => (
             <button
               key={chip}

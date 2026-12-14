@@ -1,15 +1,33 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { plannerApi } from './api/client';
 import { AppShell } from './components/AppShell';
-import { AssetPriority } from './pages/AssetPriority';
-import { CommandCenter } from './pages/CommandCenter';
-import { DemandOutlook } from './pages/DemandOutlook';
-import { ImpactBacktest } from './pages/ImpactBacktest';
-import { InventoryHealth } from './pages/InventoryHealth';
-import { ReorderPlanner } from './pages/ReorderPlanner';
-import { SupplierPerformance } from './pages/SupplierPerformance';
-import { WhatIfSimulator } from './pages/WhatIfSimulator';
+import { LoadingPanel } from './components/DataState';
 import type { HealthResponse, WorkspaceRoute } from './types/planner';
+
+const CommandCenter = lazy(() =>
+  import('./pages/CommandCenter').then((m) => ({ default: m.CommandCenter }))
+);
+const ReorderPlanner = lazy(() =>
+  import('./pages/ReorderPlanner').then((m) => ({ default: m.ReorderPlanner }))
+);
+const AssetPriority = lazy(() =>
+  import('./pages/AssetPriority').then((m) => ({ default: m.AssetPriority }))
+);
+const DemandOutlook = lazy(() =>
+  import('./pages/DemandOutlook').then((m) => ({ default: m.DemandOutlook }))
+);
+const WhatIfSimulator = lazy(() =>
+  import('./pages/WhatIfSimulator').then((m) => ({ default: m.WhatIfSimulator }))
+);
+const ImpactBacktest = lazy(() =>
+  import('./pages/ImpactBacktest').then((m) => ({ default: m.ImpactBacktest }))
+);
+const InventoryHealth = lazy(() =>
+  import('./pages/InventoryHealth').then((m) => ({ default: m.InventoryHealth }))
+);
+const SupplierPerformance = lazy(() =>
+  import('./pages/SupplierPerformance').then((m) => ({ default: m.SupplierPerformance }))
+);
 
 const VALID_ROUTES: WorkspaceRoute[] = [
   '/',
@@ -84,6 +102,7 @@ export function App() {
       pendingPrompt={pendingPrompt}
       onAskAI={handleAskAI}
     >
+      <Suspense fallback={<LoadingPanel label="Loading view..." />}>
       {route === '/' ? (
         <CommandCenter
           onNavigate={navigate}
@@ -138,6 +157,7 @@ export function App() {
           onAskAI={handleAskAI}
         />
       ) : null}
+      </Suspense>
     </AppShell>
   );
 }

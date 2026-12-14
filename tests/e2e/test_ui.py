@@ -25,15 +25,23 @@ _DEFAULT_SHOT_DIR = Path(
 )
 
 NAV_VIEWS = [
-    ("Command Center", "/", "Command Center"),
-    ("Reorder Planner", "/reorder", "Reorder Planner"),
-    ("Asset Priority", "/assets", "Asset Priority"),
-    ("Demand Outlook", "/demand", "Demand Outlook"),
-    ("What-If Simulator", "/what-if", "What-If Simulator"),
-    ("Impact and Backtest", "/impact", "Impact and Backtest"),
-    ("Inventory Health", "/inventory", "Inventory Health"),
-    ("Supplier Performance", "/suppliers", "Supplier Performance"),
+    # (desktop flyout group, nav button label, expected h1 heading)
+    ("Workflow", "Command Center", "Command Center"),
+    ("Workflow", "Reorder Planner", "Reorder Planner"),
+    ("Workflow", "Asset Priority", "Asset Priority"),
+    ("Planning", "Demand Outlook", "Demand Outlook"),
+    ("Planning", "What-If Simulator", "What-If Simulator"),
+    ("Planning", "Impact & Backtest", "Impact and Backtest"),
+    ("Supply", "Inventory Health", "Inventory Health"),
+    ("Supply", "Supplier Performance", "Supplier Performance"),
 ]
+
+
+def _open_view(page: Page, group_label: str, nav_label: str) -> None:
+    """Navigate via the cursor.com-style navbar: open the flyout group, click the view."""
+    nav = page.locator('nav[aria-label="Workspace navigation"]:visible')
+    nav.get_by_role("button", name=group_label, exact=True).click()
+    nav.locator(".nav-flyout--open").get_by_role("button", name=nav_label, exact=True).click()
 
 
 def _get_screenshot_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
@@ -204,11 +212,8 @@ def test_all_8_views_desktop_and_mobile(e2e_servers: dict) -> None:
             page.goto(ui_base, wait_until="domcontentloaded")
             page.locator("h1", has_text="Command Center").wait_for(timeout=60000)
 
-            for nav_label, _route, heading in NAV_VIEWS:
-                nav_btn = page.locator('nav[aria-label="Workspace navigation"]:visible').get_by_role(
-                    "button", name=nav_label, exact=True
-                )
-                nav_btn.click()
+            for group_label, nav_label, heading in NAV_VIEWS:
+                _open_view(page, group_label, nav_label)
                 page.locator("h1", has_text=heading).wait_for(timeout=60000)
                 page.locator('section[aria-label="Recommended next action"]').wait_for(timeout=30000)
                 if nav_label == "What-If Simulator":
@@ -233,8 +238,8 @@ def test_all_8_views_desktop_and_mobile(e2e_servers: dict) -> None:
             _assert_no_horizontal_overflow(m_page, "mobile:Command Center")
             m_page.screenshot(path=str(shot_dir / "command_center_mobile.png"))
 
-            for nav_label, _route, heading in NAV_VIEWS:
-                m_page.get_by_role("button", name="Toggle workspace navigation").click()
+            for _group_label, nav_label, heading in NAV_VIEWS:
+                m_page.get_by_role("button", name="Open navigation").click()
                 nav_btn = m_page.locator('nav[aria-label="Workspace navigation"]:visible').get_by_role(
                     "button", name=nav_label, exact=True
                 )
@@ -296,9 +301,7 @@ def test_drawer_override_whatif_and_assistant(e2e_servers: dict) -> None:
             expect(prt_row_after).to_contain_text("Saved: approve", timeout=10000)
 
             # 3. What-If Simulator before/after deltas + baseline isolation
-            page.locator('nav[aria-label="Workspace navigation"]:visible').get_by_role(
-                "button", name="What-If Simulator", exact=True
-            ).click()
+            _open_view(page, "Planning", "What-If Simulator")
             page.locator("h1", has_text="What-If Simulator").wait_for(timeout=15000)
             page.get_by_role("button", name="SCN-01", exact=False).click()
             page.get_by_text("Before vs. after impact:", exact=False).wait_for(timeout=30000)

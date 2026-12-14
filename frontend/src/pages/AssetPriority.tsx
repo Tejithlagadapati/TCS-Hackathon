@@ -91,7 +91,7 @@ export function AssetPriority({
     };
   }, [selectedAssetId]);
 
-  if (loading && !listData) return <LoadingPanel label="Scoring asset health and crew schedule..." />;
+  if (loading && !listData) return <LoadingPanel label="Checking machine health and crew time..." />;
   if (error && !listData) return <ErrorPanel message={error} onRetry={() => loadList(crewHours)} />;
   if (!listData || listData.items.length === 0) {
     return (
@@ -108,18 +108,19 @@ export function AssetPriority({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <h1 className="text-[length:var(--text-2xl)] font-semibold text-[var(--color-ink)]">
+          <h1 className="text-[var(--color-ink)]">
             Asset Priority
           </h1>
           <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-            Maintenance urgency ranked independently from spare stock, then checked against part availability and crew hours.
+            Machines ranked by how soon they need attention. We also check whether the parts
+            and crew time are on hand to do the work.
           </p>
         </div>
 
         {/* Crew capacity slider */}
         <div className="panel-surface px-4 py-3 flex flex-col gap-2 sm:min-w-[300px]">
           <div className="flex items-center justify-between text-[length:var(--text-xs)]">
-            <span className="font-medium text-[var(--color-ink)]">Weekly crew hours limit</span>
+            <span className="font-medium text-[var(--color-ink)]">Crew hours available per week</span>
             <span className="font-mono-num text-[var(--color-ink)]">
               {formatNumber(listData.crew_hours_used, 1)} / {crewHours} hrs
             </span>
@@ -153,11 +154,11 @@ export function AssetPriority({
           <table className="planner-table">
             <thead>
               <tr>
-                <th>Asset</th>
-                <th className="num">Maint score</th>
-                <th className="num">Heuristic / ML</th>
-                <th>Required part</th>
-                <th>Availability</th>
+                <th>Machine</th>
+                <th className="num">Urgency</th>
+                <th className="num">Failure risk</th>
+                <th>Part needed</th>
+                <th>Can we do it?</th>
               </tr>
             </thead>
             <tbody>
@@ -172,11 +173,11 @@ export function AssetPriority({
                     <td>
                       <div className="flex items-center gap-2">
                         <span className="font-mono-num font-semibold text-[var(--color-ink)]">
-                          Asset {asset.asset_id}
+                          Machine {asset.asset_id}
                         </span>
                         <StatusBadge
                           tone="neutral"
-                          label={`Crit ${asset.criticality}`}
+                          label={`Group ${asset.criticality}`}
                           showIcon={false}
                         />
                       </div>
@@ -192,7 +193,7 @@ export function AssetPriority({
                     <td className="num">
                       <div>{formatNumber(asset.failure_risk_index, 2)}</div>
                       <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                        ML {asset.ml_failure_score != null ? formatNumber(asset.ml_failure_score, 2) : 'N/A'}
+                        ML model {asset.ml_failure_score != null ? formatNumber(asset.ml_failure_score, 2) : 'N/A'}
                       </div>
                     </td>
 
@@ -228,7 +229,7 @@ export function AssetPriority({
         {/* Asset Deep Dive */}
         <section className="panel-surface p-5 xl:col-span-5 space-y-5 min-w-0">
           {detailLoading ? (
-            <LoadingPanel label="Loading sensor telemetry and notes..." />
+            <LoadingPanel label="Loading sensor history and notes..." />
           ) : detail ? (
             <>
               <div className="flex items-start justify-between gap-3 pb-3 border-b border-[var(--color-rule)]">
@@ -236,18 +237,18 @@ export function AssetPriority({
                   <div className="flex items-center gap-2">
                     <Wrench className="w-4 h-4 text-[var(--color-accent-2)]" aria-hidden="true" />
                     <h2 className="text-[length:var(--text-lg)] font-semibold text-[var(--color-ink)]">
-                      Asset {detail.asset.asset_id} ({detail.asset.model})
+                      Machine {detail.asset.asset_id} ({detail.asset.model})
                     </h2>
                   </div>
                   <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                    Line {detail.asset.line_id}, Age {detail.age} yrs, Downtime {formatCurrency(detail.downtime_cost_per_hr)}/hr
+                    Line {detail.asset.line_id}, {detail.age} years old, downtime cost {formatCurrency(detail.downtime_cost_per_hr)}/hr
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() =>
                     onAskAI(
-                      `Why is Asset ${detail.asset.asset_id} flagged with status ${detail.asset.availability_status} and what parts does it need?`,
+                      `Why is machine ${detail.asset.asset_id} marked ${detail.asset.availability_status}, and what parts does it need?`,
                       detail.asset.required_part_id
                     )
                   }
@@ -258,10 +259,10 @@ export function AssetPriority({
                 </button>
               </div>
 
-              {/* Heuristic vs ML comparison */}
+              {/* Rule-based vs ML comparison */}
               <div className="well-surface p-3.5 space-y-2">
                 <div className="flex items-center justify-between text-[length:var(--text-sm)]">
-                  <span className="font-medium text-[var(--color-ink)]">Heuristic vs. ML failure score</span>
+                  <span className="font-medium text-[var(--color-ink)]">Rule-based vs. ML risk score</span>
                   <span className="font-mono-num">
                     {formatNumber(detail.score_comparison.heuristic_risk_index, 2)} vs{' '}
                     {detail.score_comparison.ml_failure_score != null
@@ -274,7 +275,7 @@ export function AssetPriority({
                 </p>
                 {detail.asset.scheduling_constraint_reason ? (
                   <p className="text-[length:var(--text-xs)] text-[var(--color-status-warning)] font-medium">
-                    Constraint: {detail.asset.scheduling_constraint_reason}
+                    Why it's stuck: {detail.asset.scheduling_constraint_reason}
                   </p>
                 ) : null}
               </div>
@@ -283,7 +284,7 @@ export function AssetPriority({
               <div className="space-y-2 min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-[length:var(--text-sm)] font-semibold text-[var(--color-ink)]">
-                    Pre-cutoff sensor trend
+                    Sensor readings over time
                   </h3>
                   <div className="flex flex-wrap gap-1">
                     {(Object.keys(SENSOR_LABELS) as SensorKey[]).map((key) => (
@@ -325,7 +326,7 @@ export function AssetPriority({
               {/* Required parts */}
               <div className="space-y-2">
                 <h3 className="text-[length:var(--text-sm)] font-semibold text-[var(--color-ink)]">
-                  Required spare parts
+                  Parts needed for the repair
                 </h3>
                 {detail.required_parts.map((rp) => (
                   <div
@@ -341,7 +342,7 @@ export function AssetPriority({
                         {rp.part_id} {rp.part_name}
                       </button>
                       <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                        Need {rp.repair_qty}, avail {rp.available_stock}, open PO {rp.open_po_qty}
+                        Need {rp.repair_qty} · in stock {rp.available_stock} · on order {rp.open_po_qty}
                       </div>
                     </div>
                     <StatusBadge tone={rp.traffic_light} label={rp.stock_status} />
@@ -372,11 +373,11 @@ export function AssetPriority({
       </div>
 
       <ActionFooter
-        headline="Unblock constrained assets by expediting missing parts"
-        guidance="Assets marked Blocked or Constrained have elevated failure risk but cannot complete maintenance until required spares arrive or crew hours expand."
-        primaryLabel="Simulate expediting in What-If"
+        headline="Get the missing parts moving"
+        guidance="Machines marked Blocked or Constrained are likely to fail, but their repairs can't finish until the parts arrive or more crew time frees up."
+        primaryLabel="Test rush options in the simulator"
         onPrimaryAction={() => onNavigate('/what-if')}
-        aiPrompt="Which high-risk assets are blocked due to missing spare parts right now?"
+        aiPrompt="Which high-risk machines are stuck because parts are missing right now?"
         onAskAI={(p) => onAskAI(p, null)}
       />
     </div>

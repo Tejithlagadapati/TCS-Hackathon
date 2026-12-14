@@ -40,7 +40,7 @@ export function InventoryHealth({
     load();
   }, []);
 
-  if (loading) return <LoadingPanel label="Analyzing stock balances, overstock, and ABC-VED matrix..." />;
+  if (loading) return <LoadingPanel label="Checking stock levels..." />;
   if (error) return <ErrorPanel message={error} onRetry={load} />;
   if (!data) {
     return (
@@ -69,11 +69,12 @@ export function InventoryHealth({
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-[length:var(--text-2xl)] font-semibold text-[var(--color-ink)]">
+        <h1 className="text-[var(--color-ink)]">
           Inventory Health
         </h1>
         <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-          Overstock, dead-stock capital tied up, reorder-point gaps, and ABC by VED segmentation as of{' '}
+          See which parts have too much or too little stock, and how much money sits unused on
+          shelves. Data up to{' '}
           <span className="font-mono-num text-[var(--color-ink)]">{data.as_of_date}</span>.
         </p>
       </div>
@@ -81,26 +82,26 @@ export function InventoryHealth({
       {/* KPI Strip */}
       <section className="panel-surface grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-rule)]">
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Total inventory value</div>
-          <div className="font-mono-num text-[length:var(--text-2xl)] font-semibold">
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Total stock value</div>
+          <div className="figure-display text-[length:var(--text-2xl)]">
             {formatCurrency(data.total_inventory_value)}
           </div>
         </div>
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Excess capital tied up</div>
-          <div className="font-mono-num text-[length:var(--text-2xl)] font-semibold">
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Money sitting in extra stock</div>
+          <div className="figure-display text-[length:var(--text-2xl)]">
             {formatCurrency(data.total_capital_tied_up)}
           </div>
         </div>
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Overstock SKUs</div>
-          <div className="font-mono-num text-[length:var(--text-2xl)] font-semibold">
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Overstocked parts</div>
+          <div className="figure-display text-[length:var(--text-2xl)]">
             {data.overstock_count}
           </div>
         </div>
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Dead-stock SKUs</div>
-          <div className="font-mono-num text-[length:var(--text-2xl)] font-semibold">
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Dead stock (never used)</div>
+          <div className="figure-display text-[length:var(--text-2xl)]">
             {data.dead_stock_count}
           </div>
         </div>
@@ -109,22 +110,25 @@ export function InventoryHealth({
       {/* ABC x VED Matrix */}
       <section className="panel-surface p-5 space-y-3">
         <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-          ABC (spend) by VED (criticality) matrix
+          Value vs. importance grid
         </h2>
+        <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
+          Rows show how much you spend on the part (ABC). Columns show how critical it is (V/E/D).
+        </p>
         <div className="overflow-x-auto">
           <table className="planner-table">
             <thead>
               <tr>
-                <th>ABC tier</th>
+                <th>Spend group</th>
                 {vedCols.map((v) => (
-                  <th key={v}>VED {v}</th>
+                  <th key={v}>Importance {v}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {abcRows.map((a) => (
                 <tr key={a}>
-                  <td className="font-semibold text-[var(--color-ink)]">Class {a}</td>
+                  <span className="font-semibold text-[var(--color-ink)]">Class {a}</span>
                   {vedCols.map((v) => {
                     const cell = matrixMap.get(`${a}::${v}`);
                     if (!cell) {
@@ -141,7 +145,7 @@ export function InventoryHealth({
                             {cell.part_count} parts
                           </div>
                           <div className="font-mono-num text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                            {formatCurrency(cell.total_value)}, {cell.overstock_count} overstock
+                            {formatCurrency(cell.total_value)}, {cell.overstock_count} overstocked
                           </div>
                         </div>
                       </td>
@@ -158,7 +162,7 @@ export function InventoryHealth({
       <section className="panel-surface p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-            Part stock posture and excess capital
+            Stock status of each part
           </h2>
           <div className="flex flex-wrap gap-1.5">
             {(['all', 'overstock', 'dead'] as const).map((mode) => (
@@ -168,7 +172,7 @@ export function InventoryHealth({
                 onClick={() => setFilterMode(mode)}
                 className={filterMode === mode ? 'btn-primary' : 'btn-secondary'}
               >
-                {mode === 'all' ? 'All SKUs' : mode === 'overstock' ? 'Overstock only' : 'Dead stock only'}
+                {mode === 'all' ? 'All parts' : mode === 'overstock' ? 'Overstock only' : 'Dead stock only'}
               </button>
             ))}
           </div>
@@ -180,12 +184,12 @@ export function InventoryHealth({
               <tr>
                 <th>Part</th>
                 <th>Class</th>
-                <th className="num">Avail / Max</th>
-                <th className="num">ROP</th>
+                <th className="num">Stock / Max</th>
+                <th className="num">Reorder point</th>
                 <th className="num">Stock gap</th>
-                <th className="num">Days cover</th>
-                <th className="num">Excess qty</th>
-                <th className="num">Capital tied up</th>
+                <th className="num">Days left</th>
+                <th className="num">Extra units</th>
+                <th className="num">Money locked in</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -214,7 +218,7 @@ export function InventoryHealth({
                   </td>
                   <td className="num">{it.reorder_point != null ? formatNumber(it.reorder_point, 1) : 'N/A'}</td>
                   <td className="num">{it.stock_gap != null ? formatNumber(it.stock_gap, 1) : 'N/A'}</td>
-                  <td className="num">{it.days_of_cover != null ? `${formatNumber(it.days_of_cover, 0)} d` : 'Zero demand'}</td>
+                  <td className="num">{it.days_of_cover != null ? `${formatNumber(it.days_of_cover, 0)} d` : 'Not used'}</td>
                   <td className="num">{it.excess_qty}</td>
                   <td className="num font-semibold">{formatCurrency(it.capital_tied_up)}</td>
                   <td>
@@ -237,11 +241,11 @@ export function InventoryHealth({
       </section>
 
       <ActionFooter
-        headline="Reallocate or freeze reorders on overstocked SKUs"
-        guidance="Slow-moving or non-moving parts above max_stock lock up working capital without lowering shortage risk."
-        primaryLabel="Check supplier lead times"
+        headline="Stop ordering parts you don't need"
+        guidance="Parts that sit unused above their maximum tie up money without making you any safer. Consider using them elsewhere or pausing new orders."
+        primaryLabel="Check supplier delivery times"
         onPrimaryAction={() => onNavigate('/suppliers')}
-        aiPrompt="Which spare parts are overstocked or dead stock and how much capital is tied up?"
+        aiPrompt="Which parts are overstocked or never used, and how much money is sitting in them?"
         onAskAI={(p) => onAskAI(p, null)}
       />
     </div>

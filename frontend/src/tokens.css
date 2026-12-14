@@ -1,47 +1,112 @@
+/* Design tokens adapted from cursor.com's public design language (dark theme):
+ * warm near-black surfaces, hairline fg-alpha borders, one orange accent,
+ * system font stack, spring easing. Values extracted from their live CSS. */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
+
+  /* Spacing (unchanged scale) */
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
-  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+
+  /* Type scale: 12 / 14 / 16 / 18 / 22 / 26 / 36 with tighter tracking up top */
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.625rem; --text-3xl: 2.25rem;
+  --text-display-s: 1.625rem; --text-display: 2.25rem; --text-section: 1.375rem; --text-title: 1rem; --text-lead: 1rem;
+
+  /* Motion: cursor.com spring signatures */
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out-spring: cubic-bezier(0.25, 1, 0.5, 1);
+  --dur-micro: 140ms; --dur-short: 250ms; --dur-long: 420ms;
+
+  --color-error: #ff7d92; --color-success: #4ade80;
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(97% 0.006 55); --color-paper-2: oklch(94.5% 0.007 55); --color-paper-3: oklch(91.5% 0.009 55);
-  --color-ink: oklch(21% 0.012 38); --color-ink-2: oklch(29% 0.013 40); --color-muted: oklch(47% 0.013 45);
-  --color-rule: oklch(87% 0.009 55); --color-rule-2: oklch(81% 0.011 55);
-  --color-accent: oklch(74% 0.125 30); --color-accent-ink: oklch(21% 0.012 38); --color-accent-2: oklch(54% 0.165 29); --color-accent-2-ink: oklch(98.8% 0.0045 80); --color-focus: oklch(54% 0.17 30);
-  --color-cotton: oklch(98.8% 0.0045 80); --color-desk: oklch(94.3% 0.008 64); --color-print: oklch(23% 0.012 38);
-  --color-board: oklch(22% 0.011 40); --color-board-type: oklch(96.5% 0.006 70); --color-paid: oklch(55.5% 0.15 33);
-  --color-scrim: oklch(18% 0.012 38 / 0.42);
 
-  /* Semantic traffic-light & analytical series tokens (strictly within :root) */
-  --color-status-critical: oklch(48% 0.19 26);
-  --color-status-critical-bg: oklch(94% 0.04 26);
-  --color-status-critical-border: oklch(76% 0.11 26);
-  --color-status-warning: oklch(48% 0.14 72);
-  --color-status-warning-bg: oklch(95% 0.045 78);
-  --color-status-warning-border: oklch(78% 0.10 75);
-  --color-status-healthy: oklch(42% 0.12 152);
-  --color-status-healthy-bg: oklch(94% 0.035 152);
-  --color-status-healthy-border: oklch(76% 0.08 152);
-  --color-status-info: oklch(45% 0.11 245);
-  --color-status-info-bg: oklch(94% 0.03 245);
-  --color-status-info-border: oklch(76% 0.07 245);
+  /* ---- Cursor warm-dark palette ---- */
+  --bg: #14120b;              /* page background: warm near-black */
+  --fg: #edecec;              /* primary text: warm off-white */
+  --fg-02: #d7d6d5;           /* hover text */
+  --fg-mid: rgb(237 236 236 / 0.5);
+  --fg-sec: rgb(237 236 236 / 0.6);
+  --fg-ter: rgb(237 236 236 / 0.4);
+  --card: #1b1913;            /* base card surface */
+  --card-01: #1d1b15;
+  --card-02: #201e18;         /* wells, hover */
+  --card-03: #26241e;         /* active chips, secondary buttons */
+  --card-04: #2b2923;
+  --accent: #f54e00;          /* the single saturated color */
 
-  --color-chart-primary: oklch(54% 0.165 29);
-  --color-chart-secondary: oklch(42% 0.11 245);
-  --color-chart-tertiary: oklch(62% 0.13 75);
-  --color-chart-muted: oklch(68% 0.015 50);
-  --color-chart-band: oklch(74% 0.08 30 / 0.18);
+  /* Hairline border ladder: fg at low alpha, never flat gray */
+  --border-01: rgb(237 236 236 / 0.025);
+  --border-02: rgb(237 236 236 / 0.06);
+  --border-03: rgb(237 236 236 / 0.11);
+  --border-strong: rgb(237 236 236 / 0.2);
 
-  --shade: 32% 0.03 50; --lit: 100% 0.005 80; --deep: 7% 0.01 40;
-  --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Shared aliases for accent hovers and ghost-control borders */
+  --color-accent-hover: color-mix(in oklab, var(--accent) 80%, var(--fg));
+  --color-rule-strong: var(--border-strong);
+
+  /* Product code colors (copilot answers, diffs) */
+  --product-green: #1f8a65; --product-red: #cf2d56;
+
+  /* ---- Legacy aliases (kept so every page restyles automatically) ---- */
+  --color-paper: var(--bg);
+  --color-paper-2: var(--card-02);
+  --color-paper-3: var(--card-03);
+  --color-ink: var(--fg);
+  --color-ink-2: var(--fg-02);
+  --color-muted: var(--fg-mid);
+  --color-rule: var(--border-02);
+  --color-rule-2: var(--border-03);
+  --color-cotton: var(--card);
+  --color-desk: var(--bg);
+  --color-print: var(--card-03);
+  --color-board: var(--card-02);
+  --color-board-type: var(--fg);
+  --color-scrim: rgb(5 4 2 / 0.62);
+
+  /* Accent roles: primary CTA is light-on-dark (cursor.com pill), accent stays orange */
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--bg);
+  --color-accent-2: var(--fg);
+  --color-accent-2-ink: var(--bg);
+  --color-paid: var(--accent);
+  --color-focus: var(--fg);
+
+  /* Semantic traffic-light tokens on dark: tinted bg + stronger border, pill badges */
+  --color-status-critical: #ff7d92;
+  --color-status-critical-bg: color-mix(in oklab, #cf2d56 16%, var(--card));
+  --color-status-critical-border: color-mix(in oklab, #cf2d56 45%, transparent);
+  --color-status-warning: #eab867;
+  --color-status-warning-bg: color-mix(in oklab, #d7a04a 14%, var(--card));
+  --color-status-warning-border: color-mix(in oklab, #d7a04a 42%, transparent);
+  --color-status-healthy: #4ade80;
+  --color-status-healthy-bg: color-mix(in oklab, #1f8a65 17%, var(--card));
+  --color-status-healthy-border: color-mix(in oklab, #1f8a65 50%, transparent);
+  --color-status-info: #6fb1ff;
+  --color-status-info-bg: color-mix(in oklab, #1e88ff 15%, var(--card));
+  --color-status-info-border: color-mix(in oklab, #1e88ff 45%, transparent);
+
+  /* Analytical series: warm monochrome + orange lead (cursor.com dark-chart feel) */
+  --color-chart-primary: var(--accent);
+  --color-chart-secondary: #d7d6d5;
+  --color-chart-tertiary: #c39a63;
+  --color-chart-muted: rgb(237 236 236 / 0.38);
+  --color-chart-band: rgb(245 78 0 / 0.16);
+
+  --shade: 16% 0.012 60; --lit: 26% 0.014 65; --deep: 9% 0.012 55;
+
+  /* System stacks, exactly like cursor.com (no webfont dependency) */
+  --font-display: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-body: var(--font-display);
-  --font-outlier: "Geist Mono", ui-monospace, monospace;
+  --font-outlier: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Shape & depth: 8px panels, 6px inputs, pill controls, whisper shadows */
   --radius-card: 8px; --radius-input: 6px; --radius-pill: 999px; --radius-stock: 8px; --rule-hair: 1px;
-  --shadow-card: 0 1px 2px oklch(20% 0.01 35 / 0.05);
-  --shadow-drawer: -8px 0 28px oklch(15% 0.01 35 / 0.14);
-  --tracking-display: -0.03em; --display-weight: 600;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-flyout: 0 12px 32px rgb(0 0 0 / 0.5), 0 0 1px rgb(0 0 0 / 0.4);
+  --shadow-drawer: -8px 0 28px rgb(0 0 0 / 0.55);
+
+  --header-height: 56px;
+  --tracking-display: -0.02em; --display-weight: 600;
 }

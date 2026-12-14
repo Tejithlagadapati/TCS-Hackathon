@@ -228,7 +228,7 @@ def get_override_metrics(
     total_decisions = len(rows)
     override_rate = round((rejected + edited) / total_decisions, 4) if total_decisions > 0 else 0.0
     coverage_rate = (
-        round(total_decisions / total_actionable, 4) if total_actionable > 0 else 0.0
+        round(min(1.0, total_decisions / total_actionable), 4) if total_actionable > 0 else 0.0
     )
 
     return {

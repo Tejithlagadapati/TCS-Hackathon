@@ -171,7 +171,7 @@ export function PartDetailDrawer({
             <div className="well-surface p-4 grid grid-cols-2 sm:grid-cols-3 gap-4">
               <div>
                 <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Available stock</div>
-                <div className="font-mono-num text-[length:var(--text-lg)] font-semibold text-[var(--color-ink)]">
+                <div className="figure-display text-[length:var(--text-lg)] text-[var(--color-ink)]">
                   {data.part.available_stock} units
                 </div>
                 <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
@@ -180,7 +180,7 @@ export function PartDetailDrawer({
               </div>
               <div>
                 <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Open PO</div>
-                <div className="font-mono-num text-[length:var(--text-lg)] font-semibold text-[var(--color-ink)]">
+                <div className="figure-display text-[length:var(--text-lg)] text-[var(--color-ink)]">
                   {data.part.open_po_qty} units
                 </div>
                 <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
@@ -189,7 +189,7 @@ export function PartDetailDrawer({
               </div>
               <div>
                 <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Shortage probability</div>
-                <div className="font-mono-num text-[length:var(--text-lg)] font-semibold text-[var(--color-ink)]">
+                <div className="figure-display text-[length:var(--text-lg)] text-[var(--color-ink)]">
                   {formatPercent(data.recommendation.shortage_probability)}
                 </div>
                 <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
@@ -198,7 +198,7 @@ export function PartDetailDrawer({
               </div>
               <div>
                 <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Days of cover</div>
-                <div className="font-mono-num text-[length:var(--text-lg)] font-semibold text-[var(--color-ink)]">
+                <div className="figure-display text-[length:var(--text-lg)] text-[var(--color-ink)]">
                   {data.recommendation.days_of_cover != null
                     ? `${formatNumber(data.recommendation.days_of_cover, 1)} d`
                     : 'Zero demand'}
@@ -206,7 +206,7 @@ export function PartDetailDrawer({
               </div>
               <div>
                 <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Lead-time gap</div>
-                <div className="font-mono-num text-[length:var(--text-lg)] font-semibold text-[var(--color-ink)]">
+                <div className="figure-display text-[length:var(--text-lg)] text-[var(--color-ink)]">
                   {data.recommendation.lead_time_gap != null
                     ? `${formatNumber(data.recommendation.lead_time_gap, 1)} d`
                     : 'N/A'}
@@ -217,7 +217,7 @@ export function PartDetailDrawer({
               </div>
               <div>
                 <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Suggested reorder</div>
-                <div className="font-mono-num text-[length:var(--text-lg)] font-semibold text-[var(--color-ink)]">
+                <div className="figure-display text-[length:var(--text-lg)] text-[var(--color-ink)]">
                   {data.recommendation.suggested_order_qty ?? 0} units
                 </div>
                 <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">

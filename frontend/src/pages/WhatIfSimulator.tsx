@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FlaskConical, Play, RotateCcw, ShieldCheck } from 'lucide-react';
 import { formatCurrency, formatNumber, formatPercent, plannerApi } from '../api/client';
 import { ActionFooter } from '../components/ActionFooter';
@@ -44,7 +44,11 @@ export function WhatIfSimulator({
     if (initialPartId) setPartId(initialPartId);
   }, [initialPartId]);
 
+  const initRef = useRef(false);
+
   useEffect(() => {
+    if (initRef.current) return;
+    initRef.current = true;
     Promise.all([plannerApi.getScenarios(), plannerApi.getParts()])
       .then(([scRes, pRes]) => {
         setPresets(scRes.scenarios);
@@ -91,17 +95,18 @@ export function WhatIfSimulator({
     }
   }
 
-  if (loadingInit) return <LoadingPanel label="Loading simulation presets and baseline state..." />;
+  if (loadingInit) return <LoadingPanel label="Loading test scenarios..." />;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <h1 className="text-[length:var(--text-2xl)] font-semibold text-[var(--color-ink)]">
+          <h1 className="text-[var(--color-ink)]">
             What-If Simulator
           </h1>
           <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-            Test vendor delays, demand surges, stock write-offs, or expedited orders in Python on deep-copied tables.
+            Ask "what happens if..." before you decide. Change delivery delays, demand, or stock
+            and see the impact right away. Nothing here changes real data.
           </p>
         </div>
 
@@ -109,8 +114,8 @@ export function WhatIfSimulator({
           <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>
             {result && !result.baseline_mutated
-              ? 'Baseline untouched (deep-copy isolated)'
-              : 'Isolated scenario sandbox'}
+              ? 'Safe to test — real data is not changed'
+              : 'Test mode — nothing is saved'}
           </span>
         </div>
       </div>
@@ -120,7 +125,7 @@ export function WhatIfSimulator({
         <div className="flex items-center gap-2">
           <FlaskConical className="w-4 h-4 text-[var(--color-accent-2)]" aria-hidden="true" />
           <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-            Preset demo scenarios
+            Try an example
           </h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -158,7 +163,7 @@ export function WhatIfSimulator({
       <section className="panel-surface p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-            Custom stress-test parameters
+            Or set your own situation
           </h2>
           <div className="flex gap-2">
             <button
@@ -191,7 +196,7 @@ export function WhatIfSimulator({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div className="space-y-1">
             <label htmlFor="sim-part" className="block text-[length:var(--text-xs)] text-[var(--color-ink-2)]">
-              Target spare part
+              Pick a part
             </label>
             <select
               id="sim-part"
@@ -212,7 +217,7 @@ export function WhatIfSimulator({
 
           <label className="space-y-1 text-[length:var(--text-xs)] text-[var(--color-ink-2)]">
             <div className="flex justify-between">
-              <span>Vendor delay (days)</span>
+              <span>Supplier delay (days)</span>
               <span className="font-mono-num">
                 {vendorDelayDays >= 0 ? `+${vendorDelayDays}` : vendorDelayDays} d
               </span>
@@ -233,7 +238,7 @@ export function WhatIfSimulator({
 
           <label className="space-y-1 text-[length:var(--text-xs)] text-[var(--color-ink-2)]">
             <div className="flex justify-between">
-              <span>Demand multiplier</span>
+              <span>How much demand changes</span>
               <span className="font-mono-num">{formatNumber(demandMultiplier, 2)}x</span>
             </div>
             <input
@@ -252,7 +257,7 @@ export function WhatIfSimulator({
 
           <div className="space-y-1">
             <label htmlFor="sim-qty" className="block text-[length:var(--text-xs)] text-[var(--color-ink-2)]">
-              Open order qty override
+              Order quantity (optional)
             </label>
             <input
               id="sim-qty"
@@ -263,14 +268,14 @@ export function WhatIfSimulator({
                 setSelectedPresetId('');
                 setOrderQtyOverride(e.target.value);
               }}
-              placeholder="Keep baseline PO"
+              placeholder="Use current order"
               className="field-control w-full"
             />
           </div>
 
           <div className="space-y-1">
             <label htmlFor="sim-onhand" className="block text-[length:var(--text-xs)] text-[var(--color-ink-2)]">
-              On-hand stock override
+              Stock on shelf (optional)
             </label>
             <input
               id="sim-onhand"
@@ -281,7 +286,7 @@ export function WhatIfSimulator({
                 setSelectedPresetId('');
                 setOnHandOverride(e.target.value);
               }}
-              placeholder="Keep baseline stock"
+              placeholder="Use current stock"
               className="field-control w-full"
             />
           </div>
@@ -297,7 +302,7 @@ export function WhatIfSimulator({
                 }}
                 className="accent-[var(--color-accent-2)]"
               />
-              <span>Expedite delivery (cuts lead time with 35% premium)</span>
+              <span>Rush the delivery (faster, but costs 35% more)</span>
             </label>
           </div>
         </div>
@@ -311,66 +316,66 @@ export function WhatIfSimulator({
           <section className="panel-surface p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-                Before vs. after impact: {result.scenario_label}
+                Impact: {result.scenario_label}
               </h2>
               <StatusBadge
                 tone={result.deltas.downtime_exposure_delta > 0 ? 'red' : 'green'}
                 label={
                   result.deltas.downtime_exposure_delta > 0
-                    ? 'Exposure increased'
-                    : 'Exposure reduced or steady'
+                    ? 'Risk went up'
+                    : 'Risk went down (or stayed level)'
                 }
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
               <div className="well-surface p-3 space-y-1">
-                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Order now SKUs</div>
-                <div className="font-mono-num text-[length:var(--text-lg)] font-semibold">
+                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Parts to order now</div>
+                <div className="figure-display text-[length:var(--text-lg)]">
                   {result.before.order_now_count} to {result.after.order_now_count}
                 </div>
                 <div className="text-[length:var(--text-xs)] font-mono-num text-[var(--color-muted)]">
-                  Delta {result.deltas.order_now_delta >= 0 ? `+${result.deltas.order_now_delta}` : result.deltas.order_now_delta}
+                  Change {result.deltas.order_now_delta >= 0 ? `+${result.deltas.order_now_delta}` : result.deltas.order_now_delta}
                 </div>
               </div>
 
               <div className="well-surface p-3 space-y-1">
                 <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Suggested spend</div>
-                <div className="font-mono-num text-[length:var(--text-lg)] font-semibold">
+                <div className="figure-display text-[length:var(--text-lg)]">
                   {formatCurrency(result.after.total_suggested_spend)}
                 </div>
                 <div className="text-[length:var(--text-xs)] font-mono-num text-[var(--color-muted)]">
-                  Delta {formatCurrency(result.deltas.spend_delta)}
+                  Change {formatCurrency(result.deltas.spend_delta)}
                 </div>
               </div>
 
               <div className="well-surface p-3 space-y-1">
-                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Downtime exposure</div>
-                <div className="font-mono-num text-[length:var(--text-lg)] font-semibold">
+                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Downtime cost at risk</div>
+                <div className="figure-display text-[length:var(--text-lg)]">
                   {formatCurrency(result.after.total_downtime_exposure)}
                 </div>
                 <div className="text-[length:var(--text-xs)] font-mono-num text-[var(--color-muted)]">
-                  Delta {formatCurrency(result.deltas.downtime_exposure_delta)}
+                  Change {formatCurrency(result.deltas.downtime_exposure_delta)}
                 </div>
               </div>
 
               <div className="well-surface p-3 space-y-1">
-                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Avg shortage prob</div>
-                <div className="font-mono-num text-[length:var(--text-lg)] font-semibold">
+                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Chance of running short</div>
+                <div className="figure-display text-[length:var(--text-lg)]">
                   {formatPercent(result.after.avg_shortage_probability)}
                 </div>
                 <div className="text-[length:var(--text-xs)] font-mono-num text-[var(--color-muted)]">
-                  Delta {formatPercent(result.deltas.shortage_prob_delta, 1)}
+                  Change {formatPercent(result.deltas.shortage_prob_delta, 1)}
                 </div>
               </div>
 
               <div className="well-surface p-3 space-y-1">
-                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Blocked assets</div>
-                <div className="font-mono-num text-[length:var(--text-lg)] font-semibold">
+                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Machines on hold</div>
+                <div className="figure-display text-[length:var(--text-lg)]">
                   {result.before.blocked_assets_count} to {result.after.blocked_assets_count}
                 </div>
                 <div className="text-[length:var(--text-xs)] font-mono-num text-[var(--color-muted)]">
-                  Delta {result.deltas.blocked_assets_delta >= 0 ? `+${result.deltas.blocked_assets_delta}` : result.deltas.blocked_assets_delta}
+                  Change {result.deltas.blocked_assets_delta >= 0 ? `+${result.deltas.blocked_assets_delta}` : result.deltas.blocked_assets_delta}
                 </div>
               </div>
             </div>
@@ -386,26 +391,26 @@ export function WhatIfSimulator({
                     {result.part_comparison.part_id} {result.part_comparison.part_name}
                   </button>
                   <span className="font-mono-num text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                    Tier: {result.part_comparison.before_tier} to {result.part_comparison.after_tier}
+                    Suggestion level: {result.part_comparison.before_tier} to {result.part_comparison.after_tier}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[length:var(--text-sm)]">
                   <div>
-                    Shortage probability:{' '}
+                    Chance of running short:{' '}
                     <span className="font-mono-num font-semibold">
                       {formatPercent(result.part_comparison.before_shortage_prob)} to{' '}
                       {formatPercent(result.part_comparison.after_shortage_prob)}
                     </span>
                   </div>
                   <div>
-                    Lead-time gap:{' '}
+                    Delivery gap:{' '}
                     <span className="font-mono-num font-semibold">
                       {formatNumber(result.part_comparison.before_lead_time_gap, 1)}d to{' '}
                       {formatNumber(result.part_comparison.after_lead_time_gap, 1)}d
                     </span>
                   </div>
                   <div>
-                    Expedite premium:{' '}
+                    Rush delivery cost:{' '}
                     <span className="font-mono-num font-semibold">
                       {formatCurrency(result.part_comparison.expedite_premium_cost)}
                     </span>
@@ -418,7 +423,7 @@ export function WhatIfSimulator({
             ) : null}
 
             <div className="text-[length:var(--text-sm)] text-[var(--color-ink)]">
-              <span className="font-semibold">Recommended mitigation: </span>
+              <span className="font-semibold">What we suggest: </span>
               {result.recommended_mitigation}
             </div>
           </section>
@@ -427,16 +432,16 @@ export function WhatIfSimulator({
           {result.newly_critical_parts.length > 0 ? (
             <section className="panel-surface p-5 space-y-3">
               <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-                Newly escalated parts ({result.newly_critical_parts.length})
+                Parts that became urgent ({result.newly_critical_parts.length})
               </h2>
               <div className="overflow-x-auto">
                 <table className="planner-table">
                   <thead>
                     <tr>
                       <th>Part</th>
-                      <th>New tier</th>
-                      <th className="num">Shortage prob</th>
-                      <th className="num">Suggested qty</th>
+                      <th>New level</th>
+                      <th className="num">Run-short risk</th>
+                      <th className="num">Order</th>
                       <th className="num">Est. cost</th>
                     </tr>
                   </thead>
@@ -467,11 +472,11 @@ export function WhatIfSimulator({
       ) : null}
 
       <ActionFooter
-        headline="Return to Reorder Planner to act on mitigated quantities"
-        guidance="This simulation ran on a deep copy; baseline tables and CSV files remain unchanged."
-        primaryLabel="Open Reorder Planner"
+        headline="Use what you learned in the buy list"
+        guidance="This was a test on a copy. Your real data and files stay unchanged."
+        primaryLabel="Open the buy list"
         onPrimaryAction={() => onNavigate('/reorder')}
-        aiPrompt={`What is the impact if ${partId} vendor is delayed by ${vendorDelayDays} days and how should we mitigate it?`}
+        aiPrompt={`What happens if ${partId} arrives ${vendorDelayDays} days late, and what should I do about it?`}
         onAskAI={(p) => onAskAI(p, partId)}
       />
     </div>

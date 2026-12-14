@@ -44,7 +44,7 @@ export function ImpactBacktest({ onNavigate, onAskAI }: ImpactBacktestProps) {
     load();
   }, []);
 
-  if (loading) return <LoadingPanel label="Running rolling-origin policy backtest and RAG evaluation..." />;
+  if (loading) return <LoadingPanel label="Checking how well the plan would have worked..." />;
   if (error) return <ErrorPanel message={error} onRetry={load} />;
   if (!data) {
     return (
@@ -62,12 +62,12 @@ export function ImpactBacktest({ onNavigate, onAskAI }: ImpactBacktestProps) {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-[length:var(--text-2xl)] font-semibold text-[var(--color-ink)]">
+        <h1 className="text-[var(--color-ink)]">
           Impact and Backtest
         </h1>
         <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-          Leakage-free evaluation across {data.eval_window_days}-day forward windows (flag threshold{' '}
-          {formatNumber(data.flag_threshold, 2)}, top-K {data.capacity_k}).
+          We replayed the last {data.eval_window_days} days to see how well the planner's picks
+          would have worked. Each step only uses information known at that time.
         </p>
       </div>
 
@@ -77,43 +77,51 @@ export function ImpactBacktest({ onNavigate, onAskAI }: ImpactBacktestProps) {
         <span>{data.disclaimer}</span>
       </div>
 
-      {/* Failure Prediction Metrics */}
+      {/* How well did failure flags work? */}
       <section className="panel-surface grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-rule)]">
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Precision@{data.capacity_k}</div>
-          <div className="font-mono-num text-[length:var(--text-2xl)] font-semibold">
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
+            Flagged machines that really failed (Precision@{data.capacity_k})
+          </div>
+          <div className="figure-display text-[length:var(--text-2xl)]">
             {formatPercent(hm.precision_at_k, 1)}
           </div>
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            Base failure rate {formatPercent(hm.base_rate, 1)}
+            Machines usually fail only {formatPercent(hm.base_rate, 1)} of the time
           </div>
         </div>
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Recall@{data.capacity_k}</div>
-          <div className="font-mono-num text-[length:var(--text-2xl)] font-semibold">
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
+            Real failures we caught (Recall@{data.capacity_k})
+          </div>
+          <div className="figure-display text-[length:var(--text-2xl)]">
             {formatPercent(hm.recall_at_k, 1)}
           </div>
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            {hm.events_on_flagged} / {hm.total_failure_events} failure events on flagged
+            Caught {hm.events_on_flagged} of {hm.total_failure_events} failure events
           </div>
         </div>
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Confusion (TP / FP / FN / TN)</div>
-          <div className="font-mono-num text-[length:var(--text-lg)] font-semibold">
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
+            Right calls vs. mistakes
+          </div>
+          <div className="figure-display text-[length:var(--text-lg)]">
             {hm.tp} / {hm.fp} / {hm.fn} / {hm.tn}
           </div>
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            Precision {formatPercent(hm.precision, 1)}, Recall {formatPercent(hm.recall, 1)}
+            Hits / false alarms / misses / correct passes
           </div>
         </div>
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Heuristic vs. ML AUC</div>
-          <div className="font-mono-num text-[length:var(--text-lg)] font-semibold">
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
+            Rule-based score vs. ML score (AUC)
+          </div>
+          <div className="figure-display text-[length:var(--text-lg)]">
             {data.ml_comparison?.heuristic_auc != null ? formatNumber(data.ml_comparison.heuristic_auc, 3) : 'N/A'} vs{' '}
             {data.ml_comparison?.ml_auc != null ? formatNumber(data.ml_comparison.ml_auc, 3) : 'N/A'}
           </div>
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            {data.ml_comparison?.notes || 'HistGradientBoosting baseline'}
+            {data.ml_comparison?.notes || 'Machine-learning comparison'}
           </div>
         </div>
       </section>
@@ -122,10 +130,10 @@ export function ImpactBacktest({ onNavigate, onAskAI }: ImpactBacktestProps) {
       <div className="grid grid-cols-1 2xl:grid-cols-12 gap-6">
         <section className="panel-surface p-5 2xl:col-span-6 space-y-3 min-w-0">
           <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-            Cumulative stockouts across rolling windows (3 policies)
+            Total stockouts over time (3 buying rules)
           </h2>
           <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            Historical Mean vs Standard Min/Max vs Planner Risk-Uplifted + MC ROP
+            Buying the monthly average vs. a fixed min/max rule vs. this planner
           </p>
           <div className="h-60 w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%">
@@ -147,9 +155,9 @@ export function ImpactBacktest({ onNavigate, onAskAI }: ImpactBacktestProps) {
                 <YAxis tick={{ fill: 'var(--color-muted)', fontSize: 11 }} width={36} />
                 <Tooltip />
                 <Legend />
-                <Line type="monotone" dataKey="policy_a_cum_stockouts" name="Historical Mean" stroke="var(--color-chart-muted)" strokeWidth={2} />
-                <Line type="monotone" dataKey="policy_c_minmax_cum_stockouts" name="Standard Min/Max" stroke="var(--color-status-warning)" strokeWidth={2} />
-                <Line type="monotone" dataKey="policy_b_cum_stockouts" name="Planner MC ROP" stroke="var(--color-chart-primary)" strokeWidth={2.5} />
+                <Line type="monotone" dataKey="policy_a_cum_stockouts" name="Buy monthly average" stroke="var(--color-chart-muted)" strokeWidth={2} />
+                <Line type="monotone" dataKey="policy_c_minmax_cum_stockouts" name="Fixed min/max rule" stroke="var(--color-status-warning)" strokeWidth={2} />
+                <Line type="monotone" dataKey="policy_b_cum_stockouts" name="This planner" stroke="var(--color-chart-primary)" strokeWidth={2.5} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -157,17 +165,17 @@ export function ImpactBacktest({ onNavigate, onAskAI }: ImpactBacktestProps) {
 
         <section className="panel-surface p-5 2xl:col-span-6 space-y-3 min-w-0">
           <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-            Rolling cutoff 3-policy ledger (stockouts, expedite cost, exposure)
+            Results by test period
           </h2>
           <div className="overflow-x-auto">
             <table className="planner-table">
               <thead>
                 <tr>
-                  <th>Cutoff</th>
-                  <th className="num">Hist Mean</th>
-                  <th className="num">Min/Max</th>
-                  <th className="num">Planner ROP</th>
-                  <th className="num">Expedite (A / C / B)</th>
+                  <th>Period ending</th>
+                  <th className="num">Average rule</th>
+                  <th className="num">Min/max rule</th>
+                  <th className="num">Planner</th>
+                  <th className="num">Rush-order cost (avg / min-max / planner)</th>
                 </tr>
               </thead>
               <tbody>
@@ -188,9 +196,9 @@ export function ImpactBacktest({ onNavigate, onAskAI }: ImpactBacktestProps) {
           </div>
           {data.policy_summary && data.policy_summary.policy_b_stockouts_mean != null ? (
             <div className="text-[length:var(--text-xs)] text-[var(--color-muted)] font-mono-num">
-              Mean ± std stockouts per window. Hist Mean: {String(data.policy_summary.policy_a_stockouts_mean)} ±{' '}
-              {String(data.policy_summary.policy_a_stockouts_std)} | Min/Max: {String(data.policy_summary.policy_c_minmax_stockouts_mean)} ±{' '}
-              {String(data.policy_summary.policy_c_minmax_stockouts_std)} | Planner ROP:{' '}
+              Average stockouts per period. Average rule: {String(data.policy_summary.policy_a_stockouts_mean)} (varies{' '}
+              ±{String(data.policy_summary.policy_a_stockouts_std)}) | Min/max rule: {String(data.policy_summary.policy_c_minmax_stockouts_mean)} (±{' '}
+              {String(data.policy_summary.policy_c_minmax_stockouts_std)}) | Planner:{' '}
               <span className="text-[var(--color-ink)] font-semibold">
                 {String(data.policy_summary.policy_b_stockouts_mean)} ± {String(data.policy_summary.policy_b_stockouts_std)}
               </span>
@@ -199,40 +207,41 @@ export function ImpactBacktest({ onNavigate, onAskAI }: ImpactBacktestProps) {
         </section>
       </div>
 
-      {/* RAG Grounding & Retrieval Ablation (BM25 vs Dense vs Hybrid) */}
+      {/* How accurate is the AI assistant? */}
       <section className="panel-surface p-5 space-y-4">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-[var(--color-status-healthy)] shrink-0" aria-hidden="true" />
           <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-            AI Assistant RAG ablation and grounding ({data.rag_eval.golden_set_size}-question golden set)
+            AI assistant checks ({data.rag_eval.golden_set_size} test questions)
           </h2>
         </div>
+        <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">We ask the assistant known questions and check that answers are right, show sources, and resist tricks.</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="well-surface p-3 space-y-1">
-            <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Hybrid RRF Recall@5</div>
-            <div className="font-mono-num text-[length:var(--text-xl)] font-semibold">
+            <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Finds the right answer (Top 5)</div>
+            <div className="figure-display text-[length:var(--text-xl)]">
               {formatPercent(data.rag_eval.recall_at_k, 1)}
             </div>
             <div className="text-[length:var(--text-xs)] text-[var(--color-muted)] font-mono-num">
-              BM25 {formatPercent(data.rag_eval.bm25_recall_at_k ?? 0, 1)} · Dense {formatPercent(data.rag_eval.dense_recall_at_k ?? 0, 1)}
+              Simple search {formatPercent(data.rag_eval.bm25_recall_at_k ?? 0, 1)} · Meaning-based search {formatPercent(data.rag_eval.dense_recall_at_k ?? 0, 1)}
             </div>
           </div>
           <div className="well-surface p-3 space-y-1">
-            <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Citation coverage</div>
-            <div className="font-mono-num text-[length:var(--text-xl)] font-semibold">
+            <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Answers show a source</div>
+            <div className="figure-display text-[length:var(--text-xl)]">
               {formatPercent(data.rag_eval.citation_coverage, 1)}
             </div>
           </div>
           <div className="well-surface p-3 space-y-1">
-            <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Numeric groundedness</div>
-            <div className="font-mono-num text-[length:var(--text-xl)] font-semibold">
+            <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Numbers match the data</div>
+            <div className="figure-display text-[length:var(--text-xl)]">
               {formatPercent(data.rag_eval.groundedness_rate, 1)}
             </div>
           </div>
           <div className="well-surface p-3 space-y-1">
-            <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Prompt-injection safety</div>
-            <div className="font-mono-num text-[length:var(--text-xl)] font-semibold">
+            <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Resists trick questions</div>
+            <div className="figure-display text-[length:var(--text-xl)]">
               {formatPercent(data.rag_eval.prompt_injection_pass_rate, 1)}
             </div>
           </div>
@@ -240,11 +249,11 @@ export function ImpactBacktest({ onNavigate, onAskAI }: ImpactBacktestProps) {
       </section>
 
       <ActionFooter
-        headline="Inspect current inventory health or supplier risk next"
-        guidance="All backtest scores strictly isolate pre-cutoff features from forward evaluation windows."
-        primaryLabel="Open Inventory Health"
+        headline="Now check today's stock and supplier risk"
+        guidance="These checks use only past data. They cannot prove future savings, but they show whether the plan would have helped before."
+        primaryLabel="Open stock health"
         onPrimaryAction={() => onNavigate('/inventory')}
-        aiPrompt="Summarize the backtest comparison between Policy A and Policy B."
+        aiPrompt="In simple words, did this planner beat the simpler buying rules in the test?"
         onAskAI={(p) => onAskAI(p, null)}
       />
     </div>

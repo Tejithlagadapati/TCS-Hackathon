@@ -132,7 +132,7 @@ export function ReorderPlanner({
     }
   }
 
-  if (loading && !data) return <LoadingPanel label="Loading procurement priorities..." />;
+  if (loading && !data) return <LoadingPanel label="Loading the buy list..." />;
   if (error && !data) return <ErrorPanel message={error} onRetry={() => load()} />;
   if (!data) {
     return (
@@ -165,11 +165,12 @@ export function ReorderPlanner({
     <div className="space-y-6">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <h1 className="text-[length:var(--text-2xl)] font-semibold text-[var(--color-ink)]">
+          <h1 className="text-[var(--color-ink)]">
             Reorder Planner
           </h1>
           <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-            Separate procurement priority ranking with Monte Carlo shortage probability and human-in-the-loop approvals.
+            A ranked list of parts to buy. Set what matters most and your budget, then approve,
+            edit, or reject each suggestion.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-[length:var(--text-xs)] font-mono-num">
@@ -177,10 +178,10 @@ export function ReorderPlanner({
             Decisions: {data.override_metrics.total_decisions} / {data.override_metrics.total_actionable}
           </span>
           <span className="well-surface px-3 py-1.5">
-            Override rate: {formatPercent(data.override_metrics.override_rate)}
+            Changed by you: {formatPercent(data.override_metrics.override_rate)}
           </span>
           <span className="well-surface px-3 py-1.5">
-            Allocated spend: {formatCurrency(data.budget_allocated)}
+            Planned spend: {formatCurrency(data.budget_allocated)}
           </span>
         </div>
       </div>
@@ -189,7 +190,7 @@ export function ReorderPlanner({
       <section className="panel-surface p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-            Priority weights and procurement budget
+            What matters most (weights) and your budget
           </h2>
           <div className="flex items-center gap-2">
             <button
@@ -208,7 +209,7 @@ export function ReorderPlanner({
               <span>Reset defaults</span>
             </button>
             <button type="button" onClick={() => load()} className="btn-primary">
-              Recalculate in Python
+              Apply and recalculate
             </button>
           </div>
         </div>
@@ -216,7 +217,7 @@ export function ReorderPlanner({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <label className="space-y-1 text-[length:var(--text-xs)] text-[var(--color-ink-2)]">
             <div className="flex justify-between">
-              <span>Criticality (VED)</span>
+              <span>How critical the part is</span>
               <span className="font-mono-num">{formatNumber(wVed, 2)}</span>
             </div>
             <input
@@ -232,7 +233,7 @@ export function ReorderPlanner({
 
           <label className="space-y-1 text-[length:var(--text-xs)] text-[var(--color-ink-2)]">
             <div className="flex justify-between">
-              <span>Stockout urgency</span>
+              <span>How soon stock runs out</span>
               <span className="font-mono-num">{formatNumber(wStock, 2)}</span>
             </div>
             <input
@@ -248,7 +249,7 @@ export function ReorderPlanner({
 
           <label className="space-y-1 text-[length:var(--text-xs)] text-[var(--color-ink-2)]">
             <div className="flex justify-between">
-              <span>Asset failure risk</span>
+              <span>Machine failure risk</span>
               <span className="font-mono-num">{formatNumber(wRisk, 2)}</span>
             </div>
             <input
@@ -264,7 +265,7 @@ export function ReorderPlanner({
 
           <label className="space-y-1 text-[length:var(--text-xs)] text-[var(--color-ink-2)]">
             <div className="flex justify-between">
-              <span>Lead-time / cost</span>
+              <span>Delivery time and cost</span>
               <span className="font-mono-num">{formatNumber(wCost, 2)}</span>
             </div>
             <input
@@ -280,7 +281,7 @@ export function ReorderPlanner({
 
           <div className="space-y-1">
             <label htmlFor="budget-cap" className="block text-[length:var(--text-xs)] text-[var(--color-ink-2)]">
-              Budget limit ($)
+              Budget limit ($) — leave empty for no limit
             </label>
             <input
               id="budget-cap"
@@ -289,7 +290,7 @@ export function ReorderPlanner({
               step="500"
               value={budgetLimit}
               onChange={(e) => setBudgetLimit(e.target.value)}
-              placeholder="No cap"
+              placeholder="No limit"
               className="field-control w-full"
             />
           </div>
@@ -314,7 +315,7 @@ export function ReorderPlanner({
 
         <div className="space-y-1">
           <label htmlFor="filter-tier" className="block text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            Recommendation tier
+            Show suggestions
           </label>
           <select
             id="filter-tier"
@@ -322,17 +323,17 @@ export function ReorderPlanner({
             onChange={(e) => setTierFilter(e.target.value)}
             className="field-control"
           >
-            <option value="all">All tiers</option>
+            <option value="all">All suggestions</option>
             <option value="Order now">Order now</option>
             <option value="Order this week">Order this week</option>
-            <option value="Overstock review">Overstock review</option>
-            <option value="Monitor">Monitor</option>
+            <option value="Overstock review">Too much stock — review</option>
+            <option value="Monitor">Monitor only</option>
           </select>
         </div>
 
         <div className="space-y-1">
           <label htmlFor="filter-ved" className="block text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            VED criticality
+            Part importance
           </label>
           <select
             id="filter-ved"
@@ -340,10 +341,10 @@ export function ReorderPlanner({
             onChange={(e) => setVedFilter(e.target.value)}
             className="field-control"
           >
-            <option value="all">All VED</option>
-            <option value="V">V (Vital)</option>
-            <option value="E">E (Essential)</option>
-            <option value="D">D (Desirable)</option>
+            <option value="all">All importance</option>
+            <option value="V">V — Vital (must have)</option>
+            <option value="E">E — Essential</option>
+            <option value="D">D — Desirable (nice to have)</option>
           </select>
         </div>
 
@@ -378,8 +379,8 @@ export function ReorderPlanner({
         {filtered.length === 0 ? (
           <div className="p-6">
             <EmptyPanel
-              title="No spare parts match these filters"
-              reason="Clear or broaden the tier, VED, vendor, or search filters."
+              title="No parts match these filters"
+              reason="Try clearing the filters above, or search for something else."
               actionLabel="Reset filters"
               onAction={() => {
                 setTierFilter('all');
@@ -394,14 +395,14 @@ export function ReorderPlanner({
             <thead>
               <tr>
                 <th>Part</th>
-                <th>Tier</th>
+                <th>Suggestion</th>
                 <th className="num">Score</th>
-                <th className="num">Shortage prob</th>
-                <th className="num">Avail / PO</th>
-                <th className="num">LT gap</th>
-                <th className="num">Order qty</th>
+                <th className="num">Run-short risk</th>
+                <th className="num">Stock / On order</th>
+                <th className="num">Delivery gap</th>
+                <th className="num">Order</th>
                 <th className="num">Est. cost</th>
-                <th>Planner decision</th>
+                <th>Your decision</th>
               </tr>
             </thead>
             <tbody>
@@ -438,7 +439,7 @@ export function ReorderPlanner({
                         {item.part_name}
                       </div>
                       <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                        {item.vendor_name}, {item.exposed_assets_count} exposed assets
+                        {item.vendor_name} · used by {item.exposed_assets_count} machines
                       </div>
                       {item.budget_status ? (
                         <div className="text-[length:var(--text-xs)] text-[var(--color-status-warning)]">
@@ -463,7 +464,7 @@ export function ReorderPlanner({
                     <td className="num">
                       <div>{item.available_stock}</div>
                       <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                        +{item.open_po_qty} PO
+                        +{item.open_po_qty} on order
                       </div>
                     </td>
                     <td className="num">
@@ -489,11 +490,11 @@ export function ReorderPlanner({
                             aria-label={`Reason code for ${item.part_id}`}
                             className="field-control w-full"
                           >
-                            <option value="budget_constraint">Budget constraint</option>
-                            <option value="lead_time_dispute">Lead-time dispute</option>
-                            <option value="stock_verified">Stock verified on shelf</option>
-                            <option value="asset_scheduled">Asset scheduled for overhaul</option>
-                            <option value="low_criticality_defer">Low-criticality defer</option>
+                            <option value="budget_constraint">Not enough budget right now</option>
+                            <option value="lead_time_dispute">Supplier gave a different delivery date</option>
+                            <option value="stock_verified">Stock verified on the shelf</option>
+                            <option value="asset_scheduled">Machine scheduled for a full service</option>
+                            <option value="low_criticality_defer">Not urgent — can wait</option>
                             <option value="other">Other</option>
                           </select>
                           <input
@@ -603,7 +604,7 @@ export function ReorderPlanner({
         <section className="panel-surface p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-              Planner override feedback loop (SQLite persisted)
+              Your recent decisions (saved in the session log)
             </h2>
             {data.override_feedback?.by_ved_class ? (
               <div className="flex flex-wrap gap-2 text-[length:var(--text-xs)] font-mono-num text-[var(--color-muted)]">
@@ -612,7 +613,7 @@ export function ReorderPlanner({
                   if (!row || row.total === 0) return null;
                   return (
                     <span key={ved} className="well-surface px-2 py-0.5">
-                      VED {ved}: {formatPercent(row.override_rate, 0)} overridden ({row.overridden}/{row.total})
+                      Importance {ved}: changed {formatPercent(row.override_rate, 0)} ({row.overridden}/{row.total})
                     </span>
                   );
                 })}
@@ -632,7 +633,7 @@ export function ReorderPlanner({
                     <strong className="font-mono-num">{flag.part_id}</strong>: {flag.note}
                   </span>
                   <span className="font-mono-num text-[var(--color-status-warning)] shrink-0">
-                    Suggested weight {flag.suggested_priority_delta}
+                    Try weight {flag.suggested_priority_delta}
                   </span>
                 </div>
               ))}
@@ -646,8 +647,8 @@ export function ReorderPlanner({
                   <th>Part</th>
                   <th>Action</th>
                   <th className="num">Edited qty</th>
-                  <th>Reason code</th>
                   <th>Reason</th>
+                  <th>Note</th>
                   <th>Planner</th>
                 </tr>
               </thead>
@@ -677,11 +678,11 @@ export function ReorderPlanner({
       ) : null}
 
       <ActionFooter
-        headline="Confirm purchase requests or check asset crew constraints"
-        guidance="Approved and edited quantities are recorded in the session override log without altering baseline processed CSVs."
-        primaryLabel="Inspect asset priority"
+        headline="Finish your order list, or check machine crew limits"
+        guidance="Your approvals and edits are saved in a decision log. The original data files are never changed."
+        primaryLabel="Check machine priority"
         onPrimaryAction={() => onNavigate('/assets')}
-        aiPrompt="Which Order now parts have negative lead-time gaps and should be expedited?"
+        aiPrompt="Which 'Order now' parts will arrive too late, and how do I speed them up?"
         onAskAI={(p) => onAskAI(p, null)}
       />
     </div>
