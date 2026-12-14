@@ -2,7 +2,7 @@
 
 ## 1. High-Level Overview
 
-The planner is a decision-support system for plant maintenance and storeroom teams built on the **Microsoft Azure Predictive Maintenance (PdM)** benchmark paired with a deterministic, event-anchored synthetic supply, schedule, technician-note, and OEM-manual layer.
+The planner is a decision-support system for plant maintenance and the storeroom teams built on the **Microsoft Azure Predictive Maintenance (PdM)** benchmark paired with a deterministic, event-anchored synthetic supply, schedule, technician-note, and OEM-manual layer.
 
 Core architectural invariants:
 - **Python computes every number:** All forecasts, risk indices, safety stocks, Monte Carlo shortage probabilities, allocations, and financial exposures live in pure-Python modules under `src/engine/`. Neither the React frontend nor the Gemini LLM computes scores, quantities, or costs.
