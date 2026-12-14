@@ -14,3 +14,8 @@ venv/
 # OS / Editor
 .DS_Store
 Thumbs.db
+
+# Runtime DB & caches
+data/planner_state.db
+data/vector_store/
+.hallmark/

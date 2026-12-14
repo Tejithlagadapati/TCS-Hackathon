@@ -1,0 +1,300 @@
+"""End-to-end Playwright verification for FastAPI Swagger UI and all 8 React views."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+
+import pytest
+from playwright.sync_api import Page, expect, sync_playwright
+
+ROOT_DIR = Path(__file__).resolve().parents[2]
+API_PORT = 8000
+UI_PORT = 5173
+API_BASE = f"http://127.0.0.1:{API_PORT}"
+UI_BASE = f"http://127.0.0.1:{UI_PORT}"
+
+_DEFAULT_SHOT_DIR = Path(
+    r"C:\Users\anjan\.gemini\antigravity\brain\641d914e-1378-400e-abc7-03a37f4d9da9"
+)
+
+NAV_VIEWS = [
+    ("Command Center", "/", "Command Center"),
+    ("Reorder Planner", "/reorder", "Reorder Planner"),
+    ("Asset Priority", "/assets", "Asset Priority"),
+    ("Demand Outlook", "/demand", "Demand Outlook"),
+    ("What-If Simulator", "/what-if", "What-If Simulator"),
+    ("Impact and Backtest", "/impact", "Impact and Backtest"),
+    ("Inventory Health", "/inventory", "Inventory Health"),
+    ("Supplier Performance", "/suppliers", "Supplier Performance"),
+]
+
+
+def _get_screenshot_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    env_dir = os.environ.get("E2E_SCREENSHOT_DIR")
+    if env_dir:
+        out = Path(env_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        return out
+    if _DEFAULT_SHOT_DIR.parent.exists():
+        _DEFAULT_SHOT_DIR.mkdir(parents=True, exist_ok=True)
+        return _DEFAULT_SHOT_DIR
+    return tmp_path_factory.mktemp("e2e_screenshots")
+
+
+def _wait_for_http(url: str, timeout_s: float = 45.0) -> None:
+    deadline = time.time() + timeout_s
+    last_err: Exception | None = None
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(url, timeout=2.0) as resp:
+                if resp.status < 500:
+                    return
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+        time.sleep(0.5)
+    raise RuntimeError(f"Timed out waiting for {url}: {last_err}")
+
+
+def _port_open(port: int) -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.5)
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
+def _terminate_tree(proc: subprocess.Popen) -> None:
+    if proc.poll() is not None:
+        return
+    if sys.platform.startswith("win"):
+        subprocess.run(
+            ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+    else:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+@pytest.fixture(scope="module")
+def e2e_servers(tmp_path_factory: pytest.TempPathFactory):
+    """Start uvicorn API and Vite frontend servers and preserve planner_state.db."""
+    if _port_open(API_PORT) or _port_open(UI_PORT):
+        pytest.fail(
+            f"Ports {API_PORT} or {UI_PORT} are already in use; stop existing servers before E2E."
+        )
+
+    db_path = ROOT_DIR / "data" / "planner_state.db"
+    db_backup = db_path.read_bytes() if db_path.exists() else None
+
+    log_dir = tmp_path_factory.mktemp("e2e_logs")
+    api_log = (log_dir / "uvicorn.log").open("w", encoding="utf-8")
+    ui_log = (log_dir / "vite.log").open("w", encoding="utf-8")
+
+    api_proc = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "api.main:app", "--host", "127.0.0.1", "--port", str(API_PORT)],
+        cwd=str(ROOT_DIR),
+        stdout=api_log,
+        stderr=subprocess.STDOUT,
+    )
+    ui_cmd = (
+        f"npm --prefix frontend run dev -- --host 127.0.0.1 --port {UI_PORT}"
+        if sys.platform.startswith("win")
+        else ["npm", "--prefix", "frontend", "run", "dev", "--", "--host", "127.0.0.1", "--port", str(UI_PORT)]
+    )
+    ui_proc = subprocess.Popen(
+        ui_cmd,
+        cwd=str(ROOT_DIR),
+        shell=sys.platform.startswith("win"),
+        stdout=ui_log,
+        stderr=subprocess.STDOUT,
+    )
+
+    try:
+        _wait_for_http(f"{API_BASE}/api/health", timeout_s=45.0)
+        _wait_for_http(UI_BASE, timeout_s=45.0)
+        shot_dir = _get_screenshot_dir(tmp_path_factory)
+        yield {"api_base": API_BASE, "ui_base": UI_BASE, "shot_dir": shot_dir}
+    finally:
+        _terminate_tree(ui_proc)
+        _terminate_tree(api_proc)
+        ui_log.close()
+        api_log.close()
+        if db_backup is not None:
+            db_path.write_bytes(db_backup)
+        elif db_path.exists():
+            db_path.unlink()
+
+
+def _attach_error_listeners(page: Page) -> tuple[list[str], list[str], list[str]]:
+    console_errors: list[str] = []
+    page_errors: list[str] = []
+    bad_responses: list[str] = []
+
+    def on_console(msg) -> None:
+        if msg.type == "error":
+            console_errors.append(msg.text)
+
+    def on_pageerror(exc) -> None:
+        page_errors.append(str(exc))
+
+    def on_response(resp) -> None:
+        if "/api/" in resp.url and resp.status >= 400:
+            bad_responses.append(f"{resp.status} {resp.url}")
+
+    page.on("console", on_console)
+    page.on("pageerror", on_pageerror)
+    page.on("response", on_response)
+    return console_errors, page_errors, bad_responses
+
+
+def _assert_no_horizontal_overflow(page: Page, label: str) -> None:
+    dims = page.evaluate(
+        "() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth })"
+    )
+    assert dims["scrollWidth"] <= dims["innerWidth"], (
+        f"Horizontal overflow on {label}: scrollWidth={dims['scrollWidth']} > innerWidth={dims['innerWidth']}"
+    )
+
+
+def test_swagger_docs_returns_200(e2e_servers: dict) -> None:
+    with urllib.request.urlopen(f"{e2e_servers['api_base']}/docs", timeout=10.0) as resp:
+        assert resp.status == 200
+        body = resp.read().decode("utf-8", errors="ignore")
+        assert "Swagger UI" in body
+
+
+def test_all_8_views_desktop_and_mobile(e2e_servers: dict) -> None:
+    ui_base = e2e_servers["ui_base"]
+    shot_dir: Path = e2e_servers["shot_dir"]
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        try:
+            # Desktop 1280x800 across all 8 views
+            ctx_desktop = browser.new_context(viewport={"width": 1280, "height": 800})
+            page = ctx_desktop.new_page()
+            console_errs, page_errs, bad_resps = _attach_error_listeners(page)
+
+            page.goto(ui_base, wait_until="domcontentloaded")
+            page.locator("h1", has_text="Command Center").wait_for(timeout=20000)
+
+            for nav_label, _route, heading in NAV_VIEWS:
+                nav_btn = page.locator('nav[aria-label="Workspace navigation"]:visible').get_by_role(
+                    "button", name=nav_label, exact=True
+                )
+                nav_btn.click()
+                page.locator("h1", has_text=heading).wait_for(timeout=30000)
+                page.locator('section[aria-label="Recommended next action"]').wait_for(timeout=30000)
+                page.wait_for_timeout(150)
+                _assert_no_horizontal_overflow(page, f"desktop:{heading}")
+                if nav_label == "Command Center":
+                    page.screenshot(path=str(shot_dir / "command_center_desktop.png"))
+
+            assert console_errs == [], f"Desktop console errors: {console_errs}"
+            assert page_errs == [], f"Desktop page errors: {page_errs}"
+            assert bad_resps == [], f"Desktop API >=400 responses: {bad_resps}"
+            ctx_desktop.close()
+
+            # Mobile 390x844 across all 8 views
+            ctx_mobile = browser.new_context(viewport={"width": 390, "height": 844})
+            m_page = ctx_mobile.new_page()
+            m_console, m_page_errs, m_bad = _attach_error_listeners(m_page)
+
+            m_page.goto(ui_base, wait_until="domcontentloaded")
+            m_page.locator("h1", has_text="Command Center").wait_for(timeout=20000)
+            _assert_no_horizontal_overflow(m_page, "mobile:Command Center")
+            m_page.screenshot(path=str(shot_dir / "command_center_mobile.png"))
+
+            for nav_label, _route, heading in NAV_VIEWS:
+                m_page.get_by_role("button", name="Toggle workspace navigation").click()
+                nav_btn = m_page.locator('nav[aria-label="Workspace navigation"]:visible').get_by_role(
+                    "button", name=nav_label, exact=True
+                )
+                nav_btn.click()
+                m_page.locator("h1", has_text=heading).wait_for(timeout=30000)
+                m_page.locator('section[aria-label="Recommended next action"]').wait_for(timeout=30000)
+                m_page.wait_for_timeout(150)
+                _assert_no_horizontal_overflow(m_page, f"mobile:{heading}")
+
+            assert m_console == [], f"Mobile console errors: {m_console}"
+            assert m_page_errs == [], f"Mobile page errors: {m_page_errs}"
+            assert m_bad == [], f"Mobile API >=400 responses: {m_bad}"
+            ctx_mobile.close()
+        finally:
+            browser.close()
+
+
+def test_drawer_override_whatif_and_assistant(e2e_servers: dict) -> None:
+    ui_base = e2e_servers["ui_base"]
+    shot_dir: Path = e2e_servers["shot_dir"]
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        try:
+            ctx = browser.new_context(viewport={"width": 1280, "height": 800})
+            page = ctx.new_page()
+            console_errs, page_errs, bad_resps = _attach_error_listeners(page)
+
+            # 1. Reorder Planner + Part Detail Drawer with citations
+            page.goto(f"{ui_base}/reorder", wait_until="domcontentloaded")
+            page.locator("h1", has_text="Reorder Planner").wait_for(timeout=20000)
+            part_btn = page.locator("table.planner-table tbody tr button.metric-link", has_text="PRT-101").first
+            part_btn.wait_for(timeout=10000)
+            part_btn.click()
+
+            drawer = page.locator('[role="dialog"][aria-label*="Part details for PRT-101"]')
+            drawer.wait_for(timeout=10000)
+            drawer.get_by_text("Field notes and OEM manual citations").wait_for(timeout=10000)
+            drawer_text = drawer.inner_text()
+            assert ("[NOTE-" in drawer_text) or ("[OEM-MAN-" in drawer_text), (
+                f"Expected RAG citation in drawer, got: {drawer_text[:400]}"
+            )
+            page.screenshot(path=str(shot_dir / "part_detail_drawer.png"))
+            drawer.get_by_role("button", name="Close part detail drawer").click()
+            drawer.wait_for(state="hidden", timeout=5000)
+
+            # 2. Reorder override persistence across reload
+            prt_row = page.locator("table.planner-table tbody tr", has_text="PRT-101").first
+            prt_row.get_by_role("button", name="Approve", exact=True).click()
+            expect(page.locator('[role="status"]')).to_contain_text("PRT-101", timeout=15000)
+            expect(prt_row).to_contain_text("Saved: approve", timeout=15000)
+            page.screenshot(path=str(shot_dir / "reorder_planner_override.png"))
+
+            page.reload(wait_until="domcontentloaded")
+            page.locator("h1", has_text="Reorder Planner").wait_for(timeout=20000)
+            prt_row_after = page.locator("table.planner-table tbody tr", has_text="PRT-101").first
+            expect(prt_row_after).to_contain_text("Saved: approve", timeout=10000)
+
+            # 3. What-If Simulator before/after deltas + baseline isolation
+            page.locator('nav[aria-label="Workspace navigation"]:visible').get_by_role(
+                "button", name="What-If Simulator", exact=True
+            ).click()
+            page.locator("h1", has_text="What-If Simulator").wait_for(timeout=15000)
+            page.get_by_role("button", name="SCN-01", exact=False).click()
+            page.get_by_text("Before vs. after impact:", exact=False).wait_for(timeout=15000)
+            page.get_by_text("Baseline untouched (deep-copy isolated)").wait_for(timeout=10000)
+            page.get_by_text("Order now SKUs").wait_for(timeout=10000)
+            page.screenshot(path=str(shot_dir / "what_if_simulator.png"))
+
+            # 4. AI Assistant grounded response
+            page.get_by_role("button", name="Which parts face imminent stockout?", exact=True).click()
+            assistant_aside = page.locator("aside").filter(has_text="Planning Copilot")
+            assistant_aside.get_by_text("Grounded", exact=True).first.wait_for(timeout=20000)
+            page.screenshot(path=str(shot_dir / "ai_assistant_grounded.png"))
+
+            assert console_errs == [], f"Console errors: {console_errs}"
+            assert page_errs == [], f"Page errors: {page_errs}"
+            assert bad_resps == [], f"API >=400 responses: {bad_resps}"
+            ctx.close()
+        finally:
+            browser.close()

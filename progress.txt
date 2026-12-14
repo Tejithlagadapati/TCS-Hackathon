@@ -1,0 +1,117 @@
+[2026-12-14 14:30:04 +05:30 / 2026-12-14T09:00:04Z] Task 1: Verify backend engine, Vector RAG assistant, and FastAPI Swagger endpoints
+Files modified: none (only PRD.md checkbox and progress.txt updated)
+Verification commands:
+- `python -m pytest -v --ignore=tests/e2e` (compressed via rtk hook: `Pytest: 33 passed in 48.38s`, exit code 0)
+- `rtk bypass python -m pytest -v --ignore=tests/e2e` (raw output, exit code 0):
+```
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\anjan\AppData\Local\Programs\Python\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\anjan\Desktop\TCS-hackthon
+plugins: anyio-4.16.0
+collecting ... collected 33 items
+
+tests/test_api.py::test_openapi_and_swagger_docs PASSED                  [  3%]
+tests/test_api.py::test_health_and_dashboard PASSED                      [  6%]
+tests/test_api.py::test_parts_list_and_detail PASSED                     [  9%]
+tests/test_api.py::test_priorities_weights_and_sqlite_overrides PASSED   [ 12%]
+tests/test_api.py::test_demand_assets_inventory_and_suppliers PASSED     [ 15%]
+tests/test_api.py::test_backtest_and_what_if_isolation PASSED            [ 18%]
+tests/test_api.py::test_chat_offline_grounding_and_brief PASSED          [ 21%]
+tests/test_assistant.py::test_system_prompt_locks_domain_and_rules PASSED [ 24%]
+tests/test_assistant.py::test_grounding_accepts_grounded_and_rejects_ungrounded PASSED [ 27%]
+tests/test_assistant.py::test_note_extractor_cutoff_and_repeat_counts PASSED [ 30%]
+tests/test_assistant.py::test_hybrid_retriever_persistence_filters_and_injection PASSED [ 33%]
+tests/test_assistant.py::test_all_11_tools_read_only_and_deterministic PASSED [ 36%]
+tests/test_assistant.py::test_offline_assistant_works_without_api_key PASSED [ 39%]
+tests/test_assistant.py::test_llm_react_loop_and_grounding_rejection PASSED [ 42%]
+tests/test_data_contract.py::test_config_and_raw_inspection PASSED       [ 45%]
+tests/test_data_contract.py::test_synthetic_fallback_and_validation PASSED [ 48%]
+tests/test_data_contract.py::test_validation_rejects_negative_qty_and_future_notes PASSED [ 51%]
+tests/test_data_contract.py::test_real_plus_synthetic_processed_build PASSED [ 54%]
+tests/test_forecast_and_cleaning.py::test_resolve_part_aliases_exact_and_tfidf PASSED [ 57%]
+tests/test_forecast_and_cleaning.py::test_classify_parts_abc_ved_fsn_and_edge_cases PASSED [ 60%]
+tests/test_forecast_and_cleaning.py::test_croston_sba_variants PASSED    [ 63%]
+tests/test_forecast_and_cleaning.py::test_forecast_parts_load_clip_risk_uplift_and_spike PASSED [ 66%]
+tests/test_rag_eval.py::test_golden_set_has_at_least_30_questions PASSED [ 69%]
+tests/test_rag_eval.py::test_rag_eval_metrics_meet_thresholds PASSED     [ 72%]
+tests/test_rag_eval.py::test_tool_selection_and_offline_groundedness_across_golden_queries PASSED [ 75%]
+tests/test_rag_eval.py::test_prompt_injection_safety_probes PASSED       [ 78%]
+tests/test_risk_and_inventory.py::test_score_asset_health_missing_telemetry_and_zero_std PASSED [ 81%]
+tests/test_risk_and_inventory.py::test_train_and_score_failure_ml_no_leakage PASSED [ 84%]
+tests/test_risk_and_inventory.py::test_safety_stock_monte_carlo_and_inventory_edge_cases PASSED [ 87%]
+tests/test_scenarios_and_backtest.py::test_simulate_scenario_deep_copy_isolation_and_deltas PASSED [ 90%]
+tests/test_scenarios_and_backtest.py::test_backtest_zero_future_leakage_and_rolling_comparison PASSED [ 93%]
+tests/test_scoring_and_planning.py::test_scoring_overrides_sufficient_stock_guard_and_independence PASSED [ 96%]
+tests/test_scoring_and_planning.py::test_shared_stock_allocation_crew_limits_budget_and_kpis PASSED [100%]
+
+============================== warnings summary ===============================
+..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\anjan\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 33 passed, 1 warning in 47.32s ========================
+```
+
+
+[2026-12-14 14:32:50 +05:30 / 2026-12-14T09:02:50Z] Task 2: Verify frontend TypeScript build, ESLint, Hallmark sloplint, and Playwright E2E UI tests (1280x800 & 390x844)
+Files modified: none (only PRD.md checkbox and progress.txt updated)
+Verification commands:
+- `npm --prefix frontend run build` (exit code 0):
+```
+> frontend@0.0.0 build
+> tsc -b && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2829 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.00 kB │ gzip:   0.49 kB
+dist/assets/index-CbAoeVLL.css   28.13 kB │ gzip:   6.33 kB
+dist/assets/index-0l-mnoUS.js   822.04 kB │ gzip: 225.81 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.21s
+```
+- `npm --prefix frontend run lint` (exit code 0):
+```
+> frontend@0.0.0 lint
+> oxlint
+... (10 react(set-state-in-effect) warnings, 1 react-hooks(exhaustive-deps) warning)
+Found 11 warnings and 0 errors.
+Finished in 84ms on 19 files with 116 rules using 12 threads.
+```
+- `node C:\Users\anjan\.gemini\config\skills\hallmark\scripts\sloplint.mjs frontend/src --scope app --genre modern-minimal` (exit code 0):
+```
+sloplint: clean. 0 FAIL, 0 REFLEX, 0 WARN across 19 file(s).
+```
+- `python -m pytest tests/e2e/test_ui.py -v` (compressed via rtk hook: `Pytest: 3 passed in 48.57s`, exit code 0)
+- `rtk bypass python -m pytest tests/e2e/test_ui.py -v` (raw output, exit code 0):
+```
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\anjan\AppData\Local\Programs\Python\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\anjan\Desktop\TCS-hackthon
+plugins: anyio-4.16.0
+collecting ... collected 3 items
+
+tests/e2e/test_ui.py::test_swagger_docs_returns_200 PASSED               [ 33%]
+tests/e2e/test_ui.py::test_all_8_views_desktop_and_mobile PASSED         [ 66%]
+tests/e2e/test_ui.py::test_drawer_override_whatif_and_assistant PASSED   [100%]
+
+============================= 3 passed in 49.20s ==============================
+```
+
+
+[2026-12-14 14:34:00 +05:30 / 2026-12-14T09:04:00Z] Task 3: Add runtime DB/cache ignores (.gitignore), verify no secrets staged, commit all project deliverables, and push to origin/main
+Files modified: `.gitignore` (added `data/planner_state.db`, `data/vector_store/`, `.hallmark/`), `PRD.md` (marked Task 3 `[x]`), `progress.txt`
+Staged deliverables: 85 files across `.gitignore`, `README.md`, `config.py`, `src/engine/`, `src/assistant/`, `api/`, `frontend/` (excluding `node_modules/` and `dist/`), `tests/`, `docs/`, `scripts/run_app.ps1`, `Dockerfile`, `.github/workflows/ci.yml`, `.agents/skills/planner-invariants/SKILL.md`, `PRD.md`, `progress.txt`. Excluded `data/asset_part_bom.zip`, `planner/`, `.env`, `working.md`, `data/planner_state.db`, `data/vector_store/`, `.hallmark/`.
+Verification commands:
+- `git diff --cached -S "AIza" --stat` / `sk-ant-` / `sk-proj-` & `rg -n "AIza|sk-ant-|sk-proj-" $(git diff --cached --name-only)`: 0 matches (rg exit code 1)
+- Proceeding with `git commit` and `git push origin main`.
