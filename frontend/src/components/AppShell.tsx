@@ -188,7 +188,7 @@ export function AppShell({
 
   const provenanceLabel =
     health?.provenance_source === 'synthetic'
-      ? 'Demo data — not a real factory'
+      ? 'Demo data, not a real factory'
       : 'Real machine data + demo stock data';
 
   return (
@@ -209,7 +209,7 @@ export function AppShell({
             <div className="flex items-center gap-2 text-[var(--fg)] min-w-0">
               <LogoMark />
               <span className="font-semibold text-[length:var(--text-md)] tracking-[-0.01em] truncate">
-                Spares Planner
+                Parts Planner
               </span>
             </div>
           </div>
@@ -359,7 +359,7 @@ export function AppShell({
             <div className="h-[var(--header-height)] px-4 flex items-center justify-between shrink-0 border-b border-[var(--border-02)]">
               <div className="flex items-center gap-2 text-[var(--fg)]">
                 <LogoMark />
-                <span className="font-semibold text-[length:var(--text-md)]">Spares Planner</span>
+                <span className="font-semibold text-[length:var(--text-md)]">Parts Planner</span>
               </div>
               <button
                 type="button"

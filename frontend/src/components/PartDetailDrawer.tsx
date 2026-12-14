@@ -126,7 +126,7 @@ export function PartDetailDrawer({
             </h2>
             {data ? (
               <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-                Vendor: {data.part.vendor_name} ({data.part.vendor_id}), Component:{' '}
+                Supplier: {data.part.vendor_name} ({data.part.vendor_id}), Fits:{' '}
                 {data.part.component ?? 'Generic'}, Unit cost: {formatCurrency(data.part.unit_cost)}
               </p>
             ) : null}
@@ -179,7 +179,7 @@ export function PartDetailDrawer({
                 </div>
               </div>
               <div>
-                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Open PO</div>
+                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">On order already</div>
                 <div className="figure-display text-[length:var(--text-lg)] text-[var(--color-ink)]">
                   {data.part.open_po_qty} units
                 </div>
@@ -188,7 +188,7 @@ export function PartDetailDrawer({
                 </div>
               </div>
               <div>
-                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Shortage probability</div>
+                <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Chance of running short</div>
                 <div className="figure-display text-[length:var(--text-lg)] text-[var(--color-ink)]">
                   {formatPercent(data.recommendation.shortage_probability)}
                 </div>
@@ -201,7 +201,7 @@ export function PartDetailDrawer({
                 <div className="figure-display text-[length:var(--text-lg)] text-[var(--color-ink)]">
                   {data.recommendation.days_of_cover != null
                     ? `${formatNumber(data.recommendation.days_of_cover, 1)} d`
-                    : 'Zero demand'}
+                    : 'Not used yet'}
                 </div>
               </div>
               <div>
@@ -297,20 +297,20 @@ export function PartDetailDrawer({
                       <ReferenceLine
                         y={firstRop}
                         stroke="var(--color-status-warning)"
-                        label={{ value: `ROP ${Math.round(firstRop)}`, fill: 'var(--color-status-warning)', fontSize: 11 }}
+                        label={{ value: `Reorder at ${Math.round(firstRop)}`, fill: 'var(--color-status-warning)', fontSize: 11 }}
                       />
                     ) : null}
                     {firstSs != null ? (
                       <ReferenceLine
                         y={firstSs}
                         stroke="var(--color-status-critical)"
-                        label={{ value: `SS ${Math.round(firstSs)}`, fill: 'var(--color-status-critical)', fontSize: 11 }}
+                        label={{ value: `Safety at ${Math.round(firstSs)}`, fill: 'var(--color-status-critical)', fontSize: 11 }}
                       />
                     ) : null}
                     <Line
                       type="monotone"
                       dataKey="projected_available"
-                      name="Projected stock"
+                      name="Stock left"
                       stroke="var(--color-chart-primary)"
                       strokeWidth={2}
                       dot={false}
@@ -323,7 +323,7 @@ export function PartDetailDrawer({
             {/* Monthly Usage History */}
             <section className="space-y-2 pt-4 border-t border-[var(--color-rule)] min-w-0">
               <h3 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-                Monthly consumption history
+                How much we used each month
               </h3>
               <div className="h-44 w-full min-w-0">
                 <ResponsiveContainer width="100%" height="100%">
@@ -347,11 +347,11 @@ export function PartDetailDrawer({
             {/* Exposed Assets */}
             <section className="space-y-2 pt-4 border-t border-[var(--color-rule)]">
               <h3 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-                Exposed assets ({data.linked_assets.length})
+                Machines that use this part ({data.linked_assets.length})
               </h3>
               {data.linked_assets.length === 0 ? (
                 <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-                  No asset mappings recorded for this part.
+                  No machines are linked to this part yet.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
@@ -360,8 +360,8 @@ export function PartDetailDrawer({
                       <tr>
                         <th>Asset</th>
                         <th>Line</th>
-                        <th>Crit</th>
-                        <th className="num">Risk index</th>
+                        <th>Group</th>
+                        <th className="num">Risk score</th>
                         <th>Status</th>
                       </tr>
                     </thead>
@@ -398,7 +398,7 @@ export function PartDetailDrawer({
             {data.alias_provenance.merged_aliases.length > 0 ? (
               <section className="space-y-2 pt-4 border-t border-[var(--color-rule)]">
                 <h3 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-                  Merged raw aliases
+                  Other names for this part
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {data.alias_provenance.merged_aliases.map((al) => (
@@ -418,12 +418,12 @@ export function PartDetailDrawer({
               <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-[var(--color-muted)]" aria-hidden="true" />
                 <h3 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-                  Field notes and OEM manual citations
+                  Field notes and manuals
                 </h3>
               </div>
               {data.rag_citations.length === 0 ? (
                 <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-                  No field notes or OEM passages matched this part before cutoff.
+                  No shop notes match this part yet.
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -454,12 +454,12 @@ export function PartDetailDrawer({
               <div className="flex items-center gap-2">
                 <Package className="w-4 h-4 text-[var(--color-muted)]" aria-hidden="true" />
                 <h3 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-                  Compatible or substitute parts
+                  Parts you can use instead
                 </h3>
               </div>
               {data.substitute_parts.length === 0 ? (
                 <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-                  No substitute parts listed in the catalog.
+                  No substitutes are listed.
                 </p>
               ) : (
                 <div className="space-y-2">

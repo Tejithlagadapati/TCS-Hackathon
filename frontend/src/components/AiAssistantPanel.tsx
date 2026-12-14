@@ -53,10 +53,10 @@ interface AiAssistantPanelProps {
 }
 
 const WELCOME_MESSAGE =
-  'Ask about spare-part shortages, reorder priorities, blocked maintenance jobs, or what-if vendor delays. Every figure is computed in Python and verified against tool outputs.';
+  'Hi! Ask in simple words, for example: “Which parts should I order now?” I only share numbers already checked by the system. I do not guess and I cannot place orders.';
 
 const SITUATION_CHIPS = [
-  'Imminent stockouts',
+  'Parts about to run out',
   'Asset #3 escalation (blocked)',
   'VND-01 delayed 14 days',
   'Overstock & dead stock',
@@ -71,13 +71,13 @@ interface ModeMeta {
 
 function getModeMeta(mode: string | undefined, geminiConfigured: boolean): ModeMeta {
   if (mode === 'scope_guard') {
-    return { label: 'Out of scope', tone: 'amber' };
+    return { label: 'Not my area — try parts or machines', tone: 'amber' };
   }
   if (mode === 'gemini') {
-    return { label: 'Live model', tone: 'green' };
+    return { label: 'Live AI help', tone: 'green' };
   }
   if (mode === 'offline') {
-    return { label: 'Offline answers', tone: 'info' };
+    return { label: 'Works offline', tone: 'info' };
   }
   return geminiConfigured
     ? { label: 'Live model', tone: 'green' }
@@ -199,7 +199,7 @@ export function AiAssistantPanel({
         };
         setTurns((prev) => [...prev, assistantTurn]);
       } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Assistant request failed.');
+        setErrorMsg(err instanceof Error ? err.message : 'The assistant did not answer. Please try again.');
       } finally {
         setSending(false);
         sendingRef.current = false;
@@ -231,7 +231,7 @@ export function AiAssistantPanel({
       setBrief(res);
       briefDialogRef.current?.showModal();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Could not load weekly brief.');
+      setErrorMsg(err instanceof Error ? err.message : 'Could not load the weekly summary.');
     } finally {
       setBriefLoading(false);
     }
@@ -394,7 +394,7 @@ export function AiAssistantPanel({
           <div className="flex items-center gap-2 min-w-0">
             <Bot className="w-5 h-5 text-[var(--color-accent-2)] shrink-0" aria-hidden="true" />
             <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)] truncate">
-              Planning Copilot
+              Help assistant
             </h2>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -427,12 +427,12 @@ export function AiAssistantPanel({
                 }`}
               >
                 <ShieldCheck className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <span>{latestResponse.grounded ? 'Grounded' : 'Deterministic fallback'}</span>
+                <span>{latestResponse.grounded ? 'Checked against data' : 'Simple answer'}</span>
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-pill)] badge-neutral text-[length:var(--text-xs)] font-medium">
                 <ShieldCheck className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <span>Read-only answers</span>
+                <span>Answers only</span>
               </span>
             )}
             {selectedPartId ? (
@@ -466,7 +466,7 @@ export function AiAssistantPanel({
               className="btn-secondary shrink-0"
             >
               <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{briefLoading ? 'Loading brief…' : 'Weekly brief'}</span>
+              <span>{briefLoading ? 'Loading…' : 'Weekly summary'}</span>
             </button>
           </div>
         </div>
@@ -479,7 +479,7 @@ export function AiAssistantPanel({
       >
         {turns.some((t) => t.role === 'user') ? null : (
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            Planner situations
+            Try asking:
           </div>
         )}
         <div
@@ -528,7 +528,7 @@ export function AiAssistantPanel({
                   <div className="flex flex-wrap items-center gap-1.5">
                     <StatusBadge
                       tone={turn.response.grounded ? 'green' : 'amber'}
-                      label={turn.response.grounded ? 'Grounded' : 'Deterministic fallback'}
+                      label={turn.response.grounded ? 'Checked against data' : 'Simple answer'}
                     />
                     <StatusBadge tone={turnMode.tone} label={turnMode.label} showIcon={false} />
                   </div>
@@ -614,7 +614,7 @@ export function AiAssistantPanel({
 
         {sending ? (
           <div className="mr-2 p-3 well-surface text-[length:var(--text-sm)] text-[var(--color-muted)]" role="status">
-            Running grounded tool lookup…
+            Checking planner data…
           </div>
         ) : null}
 
@@ -639,7 +639,7 @@ export function AiAssistantPanel({
             htmlFor={fullscreen ? 'copilot-query-fullscreen' : 'copilot-query'}
             className="visually-hidden"
           >
-            Ask the planning copilot
+            Ask the help assistant
           </label>
           <textarea
             id={fullscreen ? 'copilot-query-fullscreen' : 'copilot-query'}
@@ -658,7 +658,7 @@ export function AiAssistantPanel({
                 void sendQuery(input);
               }
             }}
-            placeholder="Ask about shortages, assets, or delays"
+            placeholder="Ask about low stock, repairs, or delays"
             className="field-control flex-1 min-w-0 resize-none"
           />
           <button
@@ -671,7 +671,7 @@ export function AiAssistantPanel({
           </button>
         </form>
         <p className="text-[length:var(--text-xs)] text-[var(--color-muted)] leading-snug">
-          Product-only copilot: ask about shortages, asset health, suppliers, what-if delays, or backtests
+          This assistant only answers questions about this planner: low stock, repairs, suppliers, and tests.
         </p>
       </div>
 
@@ -688,10 +688,10 @@ export function AiAssistantPanel({
             <div className="p-4 border-b border-[var(--color-rule)] flex items-center justify-between gap-4">
               <div>
                 <h3 className="text-[length:var(--text-lg)] font-semibold">
-                  Weekly Operations Brief &amp; Purchase Request Draft
+                  Weekly summary and order list
                 </h3>
                 <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                  Cutoff {brief.as_of_date}, {brief.top_procurement_count} priority parts, estimated spend{' '}
+                  Data up to {brief.as_of_date}, {brief.top_procurement_count} urgent parts, estimated cost{' '}
                   {formatCurrency(brief.total_estimated_spend)}
                 </p>
               </div>
@@ -702,7 +702,7 @@ export function AiAssistantPanel({
                   ) : (
                     <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
                   )}
-                  <span>{copiedBrief ? 'Copied' : 'Copy markdown'}</span>
+                  <span>{copiedBrief ? 'Copied' : 'Copy text'}</span>
                 </button>
                 <button
                   type="button"

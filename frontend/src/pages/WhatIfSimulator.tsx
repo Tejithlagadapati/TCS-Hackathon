@@ -89,7 +89,7 @@ export function WhatIfSimulator({
       });
       setResult(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Simulation failed.');
+      setError(err instanceof Error ? err.message : 'The test did not run. Please try again.');
     } finally {
       setRunning(false);
     }
@@ -102,10 +102,10 @@ export function WhatIfSimulator({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-[var(--color-ink)]">
-            What-If Simulator
+            What if…?
           </h1>
           <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-            Ask "what happens if..." before you decide. Change delivery delays, demand, or stock
+            Ask “what happens if…” before you decide. Change delivery delays, demand, or stock
             and see the impact right away. Nothing here changes real data.
           </p>
         </div>
@@ -114,8 +114,8 @@ export function WhatIfSimulator({
           <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>
             {result && !result.baseline_mutated
-              ? 'Safe to test — real data is not changed'
-              : 'Test mode — nothing is saved'}
+              ? 'Safe to test. Real data is not changed'
+              : 'Test mode. Nothing is saved'}
           </span>
         </div>
       </div>
@@ -440,7 +440,7 @@ export function WhatIfSimulator({
                     <tr>
                       <th>Part</th>
                       <th>New level</th>
-                      <th className="num">Run-short risk</th>
+                      <th className="num">Chance of running short</th>
                       <th className="num">Order</th>
                       <th className="num">Est. cost</th>
                     </tr>
@@ -474,7 +474,7 @@ export function WhatIfSimulator({
       <ActionFooter
         headline="Use what you learned in the buy list"
         guidance="This was a test on a copy. Your real data and files stay unchanged."
-        primaryLabel="Open the buy list"
+        primaryLabel="See parts to buy"
         onPrimaryAction={() => onNavigate('/reorder')}
         aiPrompt={`What happens if ${partId} arrives ${vendorDelayDays} days late, and what should I do about it?`}
         onAskAI={(p) => onAskAI(p, partId)}

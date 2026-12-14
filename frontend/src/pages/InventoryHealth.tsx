@@ -70,7 +70,7 @@ export function InventoryHealth({
     <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-[var(--color-ink)]">
-          Inventory Health
+          Stock health
         </h1>
         <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
           See which parts have too much or too little stock, and how much money sits unused on
@@ -110,7 +110,7 @@ export function InventoryHealth({
       {/* ABC x VED Matrix */}
       <section className="panel-surface p-5 space-y-3">
         <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-          Value vs. importance grid
+          Value grid: spend vs. importance
         </h2>
         <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
           Rows show how much you spend on the part (ABC). Columns show how critical it is (V/E/D).
@@ -128,7 +128,7 @@ export function InventoryHealth({
             <tbody>
               {abcRows.map((a) => (
                 <tr key={a}>
-                  <span className="font-semibold text-[var(--color-ink)]">Class {a}</span>
+                  <td className="font-semibold text-[var(--color-ink)]">Class {a}</td>
                   {vedCols.map((v) => {
                     const cell = matrixMap.get(`${a}::${v}`);
                     if (!cell) {

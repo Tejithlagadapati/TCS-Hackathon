@@ -25,9 +25,9 @@ from src.engine.scenarios import simulate_scenario as engine_simulate_scenario
 from src.engine.scoring import score_procurement
 
 DISCLAIMER_TEXT = (
-    "Scores are heuristic indices (0-100 / 0-1), not calibrated probabilities. "
-    "Downtime exposure is a heuristic scenario indicator if flagged shortfalls materialize, "
-    "not guaranteed savings. Supply, cost, and manual layers are synthetic prototype data."
+    "Please note: scores here are rough guides to help you decide, not exact chances. "
+    "Downtime cost is an estimate of what could be lost if shortages happen - not a promise of savings. "
+    "Stock, price, and supplier data in this demo are made-up sample data."
 )
 
 
@@ -1347,8 +1347,8 @@ def build_backtest_response(state: dict[str, Any]) -> schemas.BacktestResponse:
         policy_summary=bt.get("summary", {}),
         rag_eval=rag_metrics,
         disclaimer=(
-            "Rolling backtest evaluates asset failure flags on real Azure PdM events and compares "
-            "synthetic policy behavior on generated supply/cost layers; it does not demonstrate real factory procurement savings."
+            "This test replays past machine failures and compares simple buying rules on sample data. "
+            "It does not prove real savings in a real factory."
         ),
     )
 

@@ -41,6 +41,7 @@
   --border-02: rgb(237 236 236 / 0.06);
   --border-03: rgb(237 236 236 / 0.11);
   --border-strong: rgb(237 236 236 / 0.2);
+  --color-selection: rgb(237 236 236 / 0.18);
 
   /* Shared aliases for accent hovers and ghost-control borders */
   --color-accent-hover: color-mix(in oklab, var(--accent) 80%, var(--fg));

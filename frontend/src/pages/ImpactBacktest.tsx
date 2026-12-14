@@ -63,10 +63,10 @@ export function ImpactBacktest({ onNavigate, onAskAI }: ImpactBacktestProps) {
     <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-[var(--color-ink)]">
-          Impact and Backtest
+          Did the plan work?
         </h1>
         <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
-          We replayed the last {data.eval_window_days} days to see how well the planner's picks
+          We replayed the last {data.eval_window_days} days to see how well the planner’s picks
           would have worked. Each step only uses information known at that time.
         </p>
       </div>
@@ -114,14 +114,14 @@ export function ImpactBacktest({ onNavigate, onAskAI }: ImpactBacktestProps) {
         </div>
         <div className="p-4 space-y-1">
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            Rule-based score vs. ML score (AUC)
+            Simple rule vs. computer model score
           </div>
           <div className="figure-display text-[length:var(--text-lg)]">
             {data.ml_comparison?.heuristic_auc != null ? formatNumber(data.ml_comparison.heuristic_auc, 3) : 'N/A'} vs{' '}
             {data.ml_comparison?.ml_auc != null ? formatNumber(data.ml_comparison.ml_auc, 3) : 'N/A'}
           </div>
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            {data.ml_comparison?.notes || 'Machine-learning comparison'}
+            {data.ml_comparison?.notes || 'Higher is better. 1.0 is perfect.'}
           </div>
         </div>
       </section>
@@ -130,7 +130,7 @@ export function ImpactBacktest({ onNavigate, onAskAI }: ImpactBacktestProps) {
       <div className="grid grid-cols-1 2xl:grid-cols-12 gap-6">
         <section className="panel-surface p-5 2xl:col-span-6 space-y-3 min-w-0">
           <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-            Total stockouts over time (3 buying rules)
+            Stockouts over time, by buying rule
           </h2>
           <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
             Buying the monthly average vs. a fixed min/max rule vs. this planner
@@ -175,7 +175,7 @@ export function ImpactBacktest({ onNavigate, onAskAI }: ImpactBacktestProps) {
                   <th className="num">Average rule</th>
                   <th className="num">Min/max rule</th>
                   <th className="num">Planner</th>
-                  <th className="num">Rush-order cost (avg / min-max / planner)</th>
+                  <th className="num">Rush cost (average / min-max / planner)</th>
                 </tr>
               </thead>
               <tbody>

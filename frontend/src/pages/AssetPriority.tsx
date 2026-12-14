@@ -109,7 +109,7 @@ export function AssetPriority({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-[var(--color-ink)]">
-            Asset Priority
+            Machines to fix
           </h1>
           <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
             Machines ranked by how soon they need attention. We also check whether the parts
@@ -262,7 +262,7 @@ export function AssetPriority({
               {/* Rule-based vs ML comparison */}
               <div className="well-surface p-3.5 space-y-2">
                 <div className="flex items-center justify-between text-[length:var(--text-sm)]">
-                  <span className="font-medium text-[var(--color-ink)]">Rule-based vs. ML risk score</span>
+                  <span className="font-medium text-[var(--color-ink)]">Simple check vs. computer model</span>
                   <span className="font-mono-num">
                     {formatNumber(detail.score_comparison.heuristic_risk_index, 2)} vs{' '}
                     {detail.score_comparison.ml_failure_score != null
@@ -275,7 +275,7 @@ export function AssetPriority({
                 </p>
                 {detail.asset.scheduling_constraint_reason ? (
                   <p className="text-[length:var(--text-xs)] text-[var(--color-status-warning)] font-medium">
-                    Why it's stuck: {detail.asset.scheduling_constraint_reason}
+                    Why it’s stuck: {detail.asset.scheduling_constraint_reason}
                   </p>
                 ) : null}
               </div>
@@ -342,7 +342,7 @@ export function AssetPriority({
                         {rp.part_id} {rp.part_name}
                       </button>
                       <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                        Need {rp.repair_qty} · in stock {rp.available_stock} · on order {rp.open_po_qty}
+                        Need {rp.repair_qty}. In stock {rp.available_stock}. On order {rp.open_po_qty}.
                       </div>
                     </div>
                     <StatusBadge tone={rp.traffic_light} label={rp.stock_status} />

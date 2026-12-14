@@ -72,7 +72,7 @@ export function DemandOutlook({
     <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-[var(--color-ink)]">
-          Demand Outlook
+          Future needs
         </h1>
         <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
           How many parts we expect to use each month, based on past usage, planned production,
@@ -84,27 +84,27 @@ export function DemandOutlook({
       {/* Accuracy & Spike KPI strip */}
       <section className="panel-surface grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--color-rule)]">
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Planner forecast error</div>
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Forecast error</div>
           <div className="figure-display text-[length:var(--text-2xl)]">
             {data.wape != null ? formatPercent(data.wape, 1) : 'N/A'}
           </div>
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-            Tested on past data — lower is better
+            Checked on past data. Lower is better.
           </div>
         </div>
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Simple average error</div>
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Simple method error</div>
           <div className="figure-display text-[length:var(--text-2xl)]">
             {data.naive_wape != null ? formatPercent(data.naive_wape, 1) : 'N/A'}
           </div>
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">For comparison</div>
         </div>
         <div className="p-4 space-y-1">
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">ML model error</div>
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Computer model error</div>
           <div className="figure-display text-[length:var(--text-2xl)]">
             {data.ridge_wape != null ? formatPercent(data.ridge_wape, 1) : 'N/A'}
           </div>
-          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Machine-learning comparison</div>
+          <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">A computer model, for comparison</div>
         </div>
         <div className="p-4 space-y-1">
           <div className="text-[length:var(--text-xs)] text-[var(--color-muted)]">Parts with rising demand</div>
@@ -132,7 +132,7 @@ export function DemandOutlook({
                 <Area
                   type="monotone"
                   dataKey="predicted_p90"
-                  name="High estimate (P90)"
+                  name="High estimate"
                   stroke="var(--color-chart-tertiary)"
                   fill="var(--color-chart-band)"
                   strokeWidth={1.5}
@@ -140,7 +140,7 @@ export function DemandOutlook({
                 <Line
                   type="monotone"
                   dataKey="predicted_p50"
-                  name="Best estimate (P50)"
+                  name="Best estimate"
                   stroke="var(--color-chart-primary)"
                   strokeWidth={2}
                   dot={false}

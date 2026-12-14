@@ -69,7 +69,7 @@ export function SupplierPerformance({
     <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-[var(--color-ink)]">
-          Supplier Performance
+          Suppliers
         </h1>
         <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
           How fast and how reliable each supplier is, and which parts depend on them
@@ -80,7 +80,7 @@ export function SupplierPerformance({
       {/* Lead-time variability chart */}
       <section className="panel-surface p-5 space-y-3 min-w-0">
         <h2 className="text-[length:var(--text-title)] font-semibold text-[var(--color-ink)]">
-          Typical vs. unpredictable delivery time (days)
+          Usual delivery time, and how much it varies (days)
         </h2>
         <div className="h-56 w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%">

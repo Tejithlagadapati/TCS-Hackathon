@@ -26,14 +26,14 @@ _DEFAULT_SHOT_DIR = Path(
 
 NAV_VIEWS = [
     # (desktop flyout group, nav button label, expected h1 heading)
-    ("Workflow", "Command Center", "Command Center"),
-    ("Workflow", "Reorder Planner", "Reorder Planner"),
-    ("Workflow", "Asset Priority", "Asset Priority"),
-    ("Planning", "Demand Outlook", "Demand Outlook"),
-    ("Planning", "What-If Simulator", "What-If Simulator"),
-    ("Planning", "Impact & Backtest", "Impact and Backtest"),
-    ("Supply", "Inventory Health", "Inventory Health"),
-    ("Supply", "Supplier Performance", "Supplier Performance"),
+    ("Daily work", "Today at a glance", "Command Center"),
+    ("Daily work", "Parts to buy", "Reorder Planner"),
+    ("Daily work", "Machines to fix", "Asset Priority"),
+    ("Plan ahead", "Future needs", "Demand Outlook"),
+    ("Plan ahead", "What if...?", "What-If Simulator"),
+    ("Plan ahead", "Did the plan work?", "Did the plan work?"),
+    ("Stock and suppliers", "Stock health", "Inventory Health"),
+    ("Stock and suppliers", "Suppliers", "Supplier Performance"),
 ]
 
 
@@ -310,8 +310,8 @@ def test_drawer_override_whatif_and_assistant(e2e_servers: dict) -> None:
             page.screenshot(path=str(shot_dir / "what_if_simulator.png"))
 
             # 4. AI Assistant grounded product response + tools_called trace + Scope Guard
-            assistant_aside = page.locator("aside").filter(has_text="Planning Copilot")
-            assistant_aside.get_by_role("button", name="Imminent stockouts", exact=True).click()
+            assistant_aside = page.locator("aside").filter(has_text="Help assistant")
+            assistant_aside.get_by_role("button", name="Parts about to run out", exact=True).click()
             assistant_aside.get_by_text("Tools", exact=True).wait_for(timeout=30000)
             expect(assistant_aside).to_contain_text(
                 re.compile(r"Live model|Offline answers"), timeout=15000

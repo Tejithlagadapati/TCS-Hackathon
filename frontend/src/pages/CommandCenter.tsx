@@ -81,7 +81,7 @@ export function CommandCenter({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-[var(--color-ink)]">
-            Command Center
+            Today at a glance
           </h1>
           <p className="text-[length:var(--text-sm)] text-[var(--color-muted)]">
             What needs your attention today: parts to order, machines at risk, and urgent
@@ -95,7 +95,7 @@ export function CommandCenter({
             onClick={() => onNavigate('/reorder')}
             className="btn-primary"
           >
-            <span>Open Reorder Planner</span>
+            <span>Open parts to buy</span>
             <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
           </button>
           <button
@@ -103,7 +103,7 @@ export function CommandCenter({
             onClick={() => onNavigate('/assets')}
             className="btn-secondary"
           >
-            <span>Open Asset Priority</span>
+            <span>Open machines to fix</span>
           </button>
         </div>
       </div>
@@ -184,7 +184,7 @@ export function CommandCenter({
               </h2>
               <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
                 Risk score 0 to 1 for each production line and machine group. Higher means more
-                likely to fail soon — a rough guide, not a guarantee.
+                likely to fail soon. It is a rough guide, not a guarantee.
               </p>
             </div>
             <button
@@ -261,7 +261,7 @@ export function CommandCenter({
                 Alerts right now
               </h2>
               <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-                Click an alert to see part details, or ask why it fired
+                Click an alert to see part details, or ask why it happened
               </p>
             </div>
             <span className="font-mono-num text-[length:var(--text-xs)] text-[var(--color-muted)]">
@@ -336,7 +336,7 @@ export function CommandCenter({
             onClick={() => onNavigate('/reorder')}
             className="metric-link text-[length:var(--text-xs)]"
           >
-            See the full buy list
+            See all parts to buy
           </button>
         </div>
 
@@ -345,7 +345,7 @@ export function CommandCenter({
             <thead>
               <tr>
                 <th>Item</th>
-                <th>Tier / Score</th>
+                <th>Urgency / Score</th>
                 <th className="num">Timing / Risk</th>
                 <th className="num">Order</th>
                 <th>Why?</th>
@@ -421,7 +421,7 @@ export function CommandCenter({
               Downtime cost at risk over time
             </h2>
             <p className="text-[length:var(--text-xs)] text-[var(--color-muted)]">
-              Estimated cost if flagged shortages happen, tracked up to the cutoff date
+              What downtime could cost if shortages happen. Data stops at the cutoff date.
             </p>
           </div>
         </div>
@@ -445,7 +445,7 @@ export function CommandCenter({
               <Line
                 type="monotone"
                 dataKey="projected_exposure"
-                name="Downtime cost at risk ($) — estimate"
+                name="Downtime cost at risk ($), estimate"
                 stroke="var(--color-chart-primary)"
                 strokeWidth={2}
                 dot={false}
@@ -461,8 +461,8 @@ export function CommandCenter({
             ? `Review ${topUrgent.title} (${topUrgent.tier_or_status}) first`
             : 'Review the most urgent parts and machines first'
         }
-        guidance={`${data.kpis.order_now_count} parts need to be ordered now, and ${data.kpis.blocked_assets_count} repairs are waiting on missing parts. Go to the Reorder Planner to approve or change order amounts.`}
-        primaryLabel="Open the buy list"
+        guidance={`${data.kpis.order_now_count} parts need to be ordered now, and ${data.kpis.blocked_assets_count} repairs are waiting on missing parts. Go to Parts to buy to approve or change amounts.`}
+        primaryLabel="See parts to buy"
         onPrimaryAction={() => onNavigate('/reorder')}
         aiPrompt="What are the top 3 parts to order and machines to check today?"
         onAskAI={(p) => onAskAI(p, null)}
