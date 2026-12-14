@@ -1,0 +1,5 @@
+po_id,part_id,vendor_id,order_qty,order_date,expected_delivery_date,estimated_delay_days,status,data_origin
+PO-2016-001,PRT-201,VND-02,17,2015-12-19,2015-12-28,0,In Transit,synthetic_purchase_orders
+PO-2016-002,PRT-202,VND-02,20,2015-12-26,2016-01-04,0,In Transit,synthetic_purchase_orders
+PO-2016-003,PRT-302,VND-03,14,2015-12-18,2016-01-08,4,Delayed,synthetic_purchase_orders
+PO-2016-004,PRT-402,VND-04,16,2015-12-21,2016-01-08,9,Delayed,synthetic_purchase_orders

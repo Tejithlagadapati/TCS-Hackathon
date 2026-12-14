@@ -1,0 +1,172 @@
+{
+  "seed": 42,
+  "tables": {
+    "assets.csv": {
+      "rows": 100,
+      "columns": [
+        "machineID",
+        "asset_name",
+        "model",
+        "age_years",
+        "production_line",
+        "criticality",
+        "criticality_score",
+        "downtime_cost_per_hour_usd",
+        "operating_hours_per_day",
+        "data_origin"
+      ],
+      "data_origin": "real_PdM_machines+synthetic_enrichment"
+    },
+    "spare_parts.csv": {
+      "rows": 20,
+      "columns": [
+        "part_id",
+        "comp_group",
+        "canonical_name",
+        "category",
+        "part_criticality",
+        "unit_cost_usd",
+        "oem_replacement_interval_hours",
+        "data_origin"
+      ],
+      "data_origin": "synthetic_mapped_to_PdM_comp"
+    },
+    "part_aliases.csv": {
+      "rows": 81,
+      "columns": [
+        "alias_id",
+        "raw_part_name",
+        "canonical_part_id",
+        "canonical_name",
+        "data_origin"
+      ],
+      "data_origin": "synthetic_entity_resolution"
+    },
+    "asset_part_bom.csv": {
+      "rows": 567,
+      "columns": [
+        "machineID",
+        "model",
+        "comp_group",
+        "part_id",
+        "qty_installed",
+        "is_primary_for_comp",
+        "data_origin"
+      ],
+      "data_origin": "synthetic_bom"
+    },
+    "vendors.csv": {
+      "rows": 5,
+      "columns": [
+        "vendor_id",
+        "vendor_name",
+        "specialty",
+        "avg_lead_time_days",
+        "lead_time_std_days",
+        "on_time_delivery_rate",
+        "expedite_available",
+        "expedite_cost_multiplier",
+        "current_delay_risk",
+        "data_origin"
+      ],
+      "data_origin": "synthetic_vendors"
+    },
+    "inventory_stock.csv": {
+      "rows": 20,
+      "columns": [
+        "part_id",
+        "vendor_id",
+        "on_hand_qty",
+        "reserved_qty",
+        "available_qty",
+        "safety_stock_qty",
+        "reorder_point_qty",
+        "annual_historical_demand",
+        "avg_daily_demand",
+        "unit_cost_usd",
+        "carrying_cost_pct_annual",
+        "last_restock_date",
+        "stock_status",
+        "data_origin"
+      ],
+      "data_origin": "synthetic_inventory"
+    },
+    "open_purchase_orders.csv": {
+      "rows": 4,
+      "columns": [
+        "po_id",
+        "part_id",
+        "vendor_id",
+        "order_qty",
+        "order_date",
+        "expected_delivery_date",
+        "estimated_delay_days",
+        "status",
+        "data_origin"
+      ],
+      "data_origin": "synthetic_purchase_orders"
+    },
+    "work_orders.csv": {
+      "rows": 3286,
+      "columns": [
+        "wo_id",
+        "datetime",
+        "machineID",
+        "production_line",
+        "comp_group",
+        "part_id",
+        "raw_part_name_entered",
+        "qty_consumed",
+        "activity_type",
+        "is_failure",
+        "preceding_error_id",
+        "downtime_hours",
+        "labor_cost_usd",
+        "technician_note",
+        "data_origin"
+      ],
+      "data_origin": "real_PdM_maint_failures_errors+synthetic_wo"
+    },
+    "production_schedule.csv": {
+      "rows": 32,
+      "columns": [
+        "week_start",
+        "production_line",
+        "scheduled_hours",
+        "utilization_pct",
+        "rush_order_flag",
+        "demand_multiplier",
+        "data_origin"
+      ],
+      "data_origin": "synthetic_production_schedule"
+    },
+    "telemetry_daily_features.csv": {
+      "rows": 36600,
+      "columns": [
+        "machineID",
+        "date",
+        "volt_mean",
+        "volt_std",
+        "rotate_mean",
+        "rotate_min",
+        "pressure_mean",
+        "pressure_max",
+        "vibration_mean",
+        "vibration_max",
+        "volt_mean_z",
+        "rotate_mean_z",
+        "pressure_mean_z",
+        "vibration_mean_z",
+        "anomaly_score",
+        "data_origin"
+      ],
+      "data_origin": "derived_from_real_PdM_telemetry"
+    }
+  },
+  "documents": {
+    "oem_manuals.json": {
+      "chunks": 4,
+      "data_origin": "synthetic_oem_manual"
+    }
+  }
+}

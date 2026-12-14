@@ -1,0 +1,21 @@
+part_id,vendor_id,on_hand_qty,reserved_qty,available_qty,safety_stock_qty,reorder_point_qty,annual_historical_demand,avg_daily_demand,unit_cost_usd,carrying_cost_pct_annual,last_restock_date,stock_status,data_origin
+PRT-101,VND-01,2,1,1,1,6,124,0.34,85.0,0.22,2015-11-26,Critical Shortage Risk,synthetic_inventory
+PRT-102,VND-01,11,1,10,2,8,143,0.392,240.0,0.22,2015-08-28,Healthy,synthetic_inventory
+PRT-103,VND-01,15,0,15,3,14,275,0.753,62.0,0.22,2015-12-21,Healthy,synthetic_inventory
+PRT-104,VND-01,20,0,20,3,14,280,0.767,110.0,0.22,2015-12-16,Healthy,synthetic_inventory
+PRT-201,VND-02,1,1,0,1,5,137,0.375,145.0,0.22,2015-12-22,Critical Shortage Risk,synthetic_inventory
+PRT-202,VND-02,5,1,4,1,5,155,0.425,55.0,0.22,2015-09-25,Below Reorder Point,synthetic_inventory
+PRT-203,VND-02,84,0,84,3,13,369,1.011,28.0,0.22,2015-09-02,Overstocked,synthetic_inventory
+PRT-204,VND-02,10,0,10,2,9,261,0.715,48.0,0.22,2015-11-15,Healthy,synthetic_inventory
+PRT-301,VND-03,13,1,12,2,9,112,0.307,310.0,0.22,2015-10-09,Healthy,synthetic_inventory
+PRT-302,VND-03,1,1,0,2,9,110,0.301,890.0,0.22,2015-10-03,Critical Shortage Risk,synthetic_inventory
+PRT-303,VND-03,21,0,21,3,18,258,0.707,75.0,0.22,2015-12-09,Healthy,synthetic_inventory
+PRT-304,VND-03,25,1,24,3,17,228,0.625,420.0,0.22,2015-10-20,Healthy,synthetic_inventory
+PRT-401,VND-04,2,0,2,2,9,122,0.334,195.0,0.22,2015-12-16,Critical Shortage Risk,synthetic_inventory
+PRT-402,VND-04,1,1,0,2,9,126,0.345,265.0,0.22,2015-08-21,Critical Shortage Risk,synthetic_inventory
+PRT-403,VND-04,12,0,12,3,15,236,0.647,130.0,0.22,2015-12-18,Below Reorder Point,synthetic_inventory
+PRT-404,VND-04,74,0,74,2,14,227,0.622,36.0,0.22,2015-09-08,Overstocked,synthetic_inventory
+PRT-501,VND-05,41,0,41,1,2,5,0.014,18.0,0.22,2015-12-08,Overstocked,synthetic_inventory
+PRT-502,VND-05,26,0,26,1,2,6,0.016,24.0,0.22,2015-10-09,Overstocked,synthetic_inventory
+PRT-503,VND-05,45,0,45,1,2,4,0.011,12.0,0.22,2015-08-18,Overstocked,synthetic_inventory
+PRT-504,VND-05,30,0,30,1,2,15,0.041,42.0,0.22,2015-09-02,Overstocked,synthetic_inventory

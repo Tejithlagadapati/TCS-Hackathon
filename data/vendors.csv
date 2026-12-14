@@ -1,0 +1,6 @@
+vendor_id,vendor_name,specialty,avg_lead_time_days,lead_time_std_days,on_time_delivery_rate,expedite_available,expedite_cost_multiplier,current_delay_risk,data_origin
+VND-01,Apex Industrial Bearings,Bearings,14,4.5,0.86,True,1.35,At Risk,synthetic_vendors
+VND-02,SealTech Fluid Systems,Seals,9,2.0,0.94,True,1.25,Normal,synthetic_vendors
+VND-03,VoltCore Automation,Electrical,21,7.0,0.78,True,1.45,Delayed,synthetic_vendors
+VND-04,HydroFlow Components,Pumps & Valves,18,5.5,0.82,True,1.3,At Risk,synthetic_vendors
+VND-05,General MRO Supply,Consumables,4,1.0,0.98,False,1.0,Normal,synthetic_vendors

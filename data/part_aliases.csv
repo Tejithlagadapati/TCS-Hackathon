@@ -1,0 +1,82 @@
+alias_id,raw_part_name,canonical_part_id,canonical_name,data_origin
+ALS-PRT-101-00,Bearing 6205-2RS,PRT-101,Bearing 6205-2RS,synthetic_entity_resolution
+ALS-PRT-101-01,Bearing 6205,PRT-101,Bearing 6205-2RS,synthetic_entity_resolution
+ALS-PRT-101-02,6205 BRG,PRT-101,Bearing 6205-2RS,synthetic_entity_resolution
+ALS-PRT-101-03,Ball bearing 6205-2RS,PRT-101,Bearing 6205-2RS,synthetic_entity_resolution
+ALS-PRT-101-04,BRG-6205-RS,PRT-101,Bearing 6205-2RS,synthetic_entity_resolution
+ALS-PRT-102-00,Spindle Bearing SKF-7206,PRT-102,Spindle Bearing SKF-7206,synthetic_entity_resolution
+ALS-PRT-102-01,SKF 7206 Bearing,PRT-102,Spindle Bearing SKF-7206,synthetic_entity_resolution
+ALS-PRT-102-02,7206 Spindle BRG,PRT-102,Spindle Bearing SKF-7206,synthetic_entity_resolution
+ALS-PRT-102-03,Angular Contact 7206,PRT-102,Spindle Bearing SKF-7206,synthetic_entity_resolution
+ALS-PRT-103-00,Servo Bearing NSK-6004,PRT-103,Servo Bearing NSK-6004,synthetic_entity_resolution
+ALS-PRT-103-01,NSK 6004,PRT-103,Servo Bearing NSK-6004,synthetic_entity_resolution
+ALS-PRT-103-02,6004-ZZ Bearing,PRT-103,Servo Bearing NSK-6004,synthetic_entity_resolution
+ALS-PRT-103-03,Servo BRG 6004,PRT-103,Servo Bearing NSK-6004,synthetic_entity_resolution
+ALS-PRT-104-00,Thrust Bearing FAG-51105,PRT-104,Thrust Bearing FAG-51105,synthetic_entity_resolution
+ALS-PRT-104-01,FAG 51105,PRT-104,Thrust Bearing FAG-51105,synthetic_entity_resolution
+ALS-PRT-104-02,Thrust BRG 51105,PRT-104,Thrust Bearing FAG-51105,synthetic_entity_resolution
+ALS-PRT-104-03,51105 Axial Bearing,PRT-104,Thrust Bearing FAG-51105,synthetic_entity_resolution
+ALS-PRT-201-00,Hydraulic Seal Kit HSK-40,PRT-201,Hydraulic Seal Kit HSK-40,synthetic_entity_resolution
+ALS-PRT-201-01,Hyd Seal Kit 40,PRT-201,Hydraulic Seal Kit HSK-40,synthetic_entity_resolution
+ALS-PRT-201-02,HSK-40 Seal,PRT-201,Hydraulic Seal Kit HSK-40,synthetic_entity_resolution
+ALS-PRT-201-03,Hydraulic Piston Seal 40,PRT-201,Hydraulic Seal Kit HSK-40,synthetic_entity_resolution
+ALS-PRT-202-00,Rotary Shaft Seal 45x62,PRT-202,Rotary Shaft Seal 45x62,synthetic_entity_resolution
+ALS-PRT-202-01,Shaft Seal 45x62,PRT-202,Rotary Shaft Seal 45x62,synthetic_entity_resolution
+ALS-PRT-202-02,Oil Seal 45-62-8,PRT-202,Rotary Shaft Seal 45x62,synthetic_entity_resolution
+ALS-PRT-202-03,Rotary Seal 45x62,PRT-202,Rotary Shaft Seal 45x62,synthetic_entity_resolution
+ALS-PRT-203-00,Viton O-Ring Pack V-12,PRT-203,Viton O-Ring Pack V-12,synthetic_entity_resolution
+ALS-PRT-203-01,Viton O-Ring V12,PRT-203,Viton O-Ring Pack V-12,synthetic_entity_resolution
+ALS-PRT-203-02,O-Ring Kit V12,PRT-203,Viton O-Ring Pack V-12,synthetic_entity_resolution
+ALS-PRT-203-03,Fluorocarbon O-Ring Pack,PRT-203,Viton O-Ring Pack V-12,synthetic_entity_resolution
+ALS-PRT-204-00,Pneumatic Valve Seal PVS-8,PRT-204,Pneumatic Valve Seal PVS-8,synthetic_entity_resolution
+ALS-PRT-204-01,Valve Seal PVS8,PRT-204,Pneumatic Valve Seal PVS-8,synthetic_entity_resolution
+ALS-PRT-204-02,Pneumatic Seal PVS-8,PRT-204,Pneumatic Valve Seal PVS-8,synthetic_entity_resolution
+ALS-PRT-204-03,Air Valve Gasket PVS8,PRT-204,Pneumatic Valve Seal PVS-8,synthetic_entity_resolution
+ALS-PRT-301-00,24V Power Supply PSU-240,PRT-301,24V Power Supply PSU-240,synthetic_entity_resolution
+ALS-PRT-301-01,PSU 24V 240W,PRT-301,24V Power Supply PSU-240,synthetic_entity_resolution
+ALS-PRT-301-02,24VDC Power Supply,PRT-301,24V Power Supply PSU-240,synthetic_entity_resolution
+ALS-PRT-301-03,MeanWell PSU-240,PRT-301,24V Power Supply PSU-240,synthetic_entity_resolution
+ALS-PRT-302-00,VFD Drive Module 5.5kW,PRT-302,VFD Drive Module 5.5kW,synthetic_entity_resolution
+ALS-PRT-302-01,VFD 5.5kW,PRT-302,VFD Drive Module 5.5kW,synthetic_entity_resolution
+ALS-PRT-302-02,Variable Freq Drive 5.5,PRT-302,VFD Drive Module 5.5kW,synthetic_entity_resolution
+ALS-PRT-302-03,Inverter Module 5.5kW,PRT-302,VFD Drive Module 5.5kW,synthetic_entity_resolution
+ALS-PRT-303-00,Contactor Relay 40A,PRT-303,Contactor Relay 40A,synthetic_entity_resolution
+ALS-PRT-303-01,Relay 40A,PRT-303,Contactor Relay 40A,synthetic_entity_resolution
+ALS-PRT-303-02,40A Contactor,PRT-303,Contactor Relay 40A,synthetic_entity_resolution
+ALS-PRT-303-03,Motor Contactor 40A,PRT-303,Contactor Relay 40A,synthetic_entity_resolution
+ALS-PRT-304-00,PLC I/O Module DI-16,PRT-304,PLC I/O Module DI-16,synthetic_entity_resolution
+ALS-PRT-304-01,PLC DI-16,PRT-304,PLC I/O Module DI-16,synthetic_entity_resolution
+ALS-PRT-304-02,Digital Input Card 16ch,PRT-304,PLC I/O Module DI-16,synthetic_entity_resolution
+ALS-PRT-304-03,PLC IO Module 16,PRT-304,PLC I/O Module DI-16,synthetic_entity_resolution
+ALS-PRT-401-00,Coolant Pump Impeller CPI-80,PRT-401,Coolant Pump Impeller CPI-80,synthetic_entity_resolution
+ALS-PRT-401-01,Pump Impeller CPI80,PRT-401,Coolant Pump Impeller CPI-80,synthetic_entity_resolution
+ALS-PRT-401-02,Coolant Impeller 80,PRT-401,Coolant Pump Impeller CPI-80,synthetic_entity_resolution
+ALS-PRT-401-03,CPI-80 Rotor,PRT-401,Coolant Pump Impeller CPI-80,synthetic_entity_resolution
+ALS-PRT-402-00,Pressure Relief Valve PRV-120,PRT-402,Pressure Relief Valve PRV-120,synthetic_entity_resolution
+ALS-PRT-402-01,PRV-120 Valve,PRT-402,Pressure Relief Valve PRV-120,synthetic_entity_resolution
+ALS-PRT-402-02,Relief Valve 120bar,PRT-402,Pressure Relief Valve PRV-120,synthetic_entity_resolution
+ALS-PRT-402-03,Hydraulic PRV 120,PRT-402,Pressure Relief Valve PRV-120,synthetic_entity_resolution
+ALS-PRT-403-00,Gearbox Coupling Jaw-95,PRT-403,Gearbox Coupling Jaw-95,synthetic_entity_resolution
+ALS-PRT-403-01,Jaw Coupling 95,PRT-403,Gearbox Coupling Jaw-95,synthetic_entity_resolution
+ALS-PRT-403-02,Gearbox Coupler J95,PRT-403,Gearbox Coupling Jaw-95,synthetic_entity_resolution
+ALS-PRT-403-03,Flex Coupling 95,PRT-403,Gearbox Coupling Jaw-95,synthetic_entity_resolution
+ALS-PRT-404-00,Drive Belt HTD-5M-850,PRT-404,Drive Belt HTD-5M-850,synthetic_entity_resolution
+ALS-PRT-404-01,Belt HTD 5M 850,PRT-404,Drive Belt HTD-5M-850,synthetic_entity_resolution
+ALS-PRT-404-02,Timing Belt 5M-850,PRT-404,Drive Belt HTD-5M-850,synthetic_entity_resolution
+ALS-PRT-404-03,HTD-5M Drive Belt,PRT-404,Drive Belt HTD-5M-850,synthetic_entity_resolution
+ALS-PRT-501-00,Panel Air Filter PAF-10,PRT-501,Panel Air Filter PAF-10,synthetic_entity_resolution
+ALS-PRT-501-01,Air Filter PAF10,PRT-501,Panel Air Filter PAF-10,synthetic_entity_resolution
+ALS-PRT-501-02,Cabinet Filter 10,PRT-501,Panel Air Filter PAF-10,synthetic_entity_resolution
+ALS-PRT-501-03,Panel Filter PAF-10,PRT-501,Panel Air Filter PAF-10,synthetic_entity_resolution
+ALS-PRT-502-00,Sight Glass Indicator SG-15,PRT-502,Sight Glass Indicator SG-15,synthetic_entity_resolution
+ALS-PRT-502-01,Sight Glass SG15,PRT-502,Sight Glass Indicator SG-15,synthetic_entity_resolution
+ALS-PRT-502-02,Oil Level Glass 15,PRT-502,Sight Glass Indicator SG-15,synthetic_entity_resolution
+ALS-PRT-502-03,Level Indicator SG-15,PRT-502,Sight Glass Indicator SG-15,synthetic_entity_resolution
+ALS-PRT-503-00,Grease Nipple Pack M6,PRT-503,Grease Nipple Pack M6,synthetic_entity_resolution
+ALS-PRT-503-01,Grease Fitting M6,PRT-503,Grease Nipple Pack M6,synthetic_entity_resolution
+ALS-PRT-503-02,Zerk Fitting M6,PRT-503,Grease Nipple Pack M6,synthetic_entity_resolution
+ALS-PRT-503-03,M6 Grease Nipples,PRT-503,Grease Nipple Pack M6,synthetic_entity_resolution
+ALS-PRT-504-00,Safety Guard Latch SGL-2,PRT-504,Safety Guard Latch SGL-2,synthetic_entity_resolution
+ALS-PRT-504-01,Guard Latch SGL2,PRT-504,Safety Guard Latch SGL-2,synthetic_entity_resolution
+ALS-PRT-504-02,Door Latch SGL-2,PRT-504,Safety Guard Latch SGL-2,synthetic_entity_resolution
+ALS-PRT-504-03,Safety Interlock Latch,PRT-504,Safety Guard Latch SGL-2,synthetic_entity_resolution

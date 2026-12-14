@@ -1,0 +1,16 @@
+# Local-only & environment files
+.env
+.env.*
+working.md
+graphify-out/
+
+# Python cache & virtualenvs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

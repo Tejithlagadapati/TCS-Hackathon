@@ -1,0 +1,21 @@
+part_id,comp_group,canonical_name,category,part_criticality,unit_cost_usd,oem_replacement_interval_hours,data_origin
+PRT-101,comp1,Bearing 6205-2RS,Bearings,High,85.0,2000,synthetic_mapped_to_PdM_comp
+PRT-102,comp1,Spindle Bearing SKF-7206,Bearings,High,240.0,2400,synthetic_mapped_to_PdM_comp
+PRT-103,comp1,Servo Bearing NSK-6004,Bearings,Medium,62.0,2200,synthetic_mapped_to_PdM_comp
+PRT-104,comp1,Thrust Bearing FAG-51105,Bearings,Medium,110.0,2600,synthetic_mapped_to_PdM_comp
+PRT-201,comp2,Hydraulic Seal Kit HSK-40,Seals,High,145.0,1800,synthetic_mapped_to_PdM_comp
+PRT-202,comp2,Rotary Shaft Seal 45x62,Seals,High,55.0,1600,synthetic_mapped_to_PdM_comp
+PRT-203,comp2,Viton O-Ring Pack V-12,Seals,Low,28.0,1500,synthetic_mapped_to_PdM_comp
+PRT-204,comp2,Pneumatic Valve Seal PVS-8,Seals,Medium,48.0,1900,synthetic_mapped_to_PdM_comp
+PRT-301,comp3,24V Power Supply PSU-240,Electrical,High,310.0,4000,synthetic_mapped_to_PdM_comp
+PRT-302,comp3,VFD Drive Module 5.5kW,Electrical,High,890.0,5000,synthetic_mapped_to_PdM_comp
+PRT-303,comp3,Contactor Relay 40A,Electrical,Medium,75.0,3500,synthetic_mapped_to_PdM_comp
+PRT-304,comp3,PLC I/O Module DI-16,Electrical,High,420.0,4500,synthetic_mapped_to_PdM_comp
+PRT-401,comp4,Coolant Pump Impeller CPI-80,Pumps & Valves,High,195.0,2200,synthetic_mapped_to_PdM_comp
+PRT-402,comp4,Pressure Relief Valve PRV-120,Pumps & Valves,High,265.0,2500,synthetic_mapped_to_PdM_comp
+PRT-403,comp4,Gearbox Coupling Jaw-95,Transmission,Medium,130.0,3000,synthetic_mapped_to_PdM_comp
+PRT-404,comp4,Drive Belt HTD-5M-850,Transmission,Low,36.0,1800,synthetic_mapped_to_PdM_comp
+PRT-501,aux,Panel Air Filter PAF-10,Consumables,Low,18.0,1200,synthetic_mapped_to_PdM_comp
+PRT-502,aux,Sight Glass Indicator SG-15,Consumables,Low,24.0,6000,synthetic_mapped_to_PdM_comp
+PRT-503,aux,Grease Nipple Pack M6,Consumables,Low,12.0,5000,synthetic_mapped_to_PdM_comp
+PRT-504,aux,Safety Guard Latch SGL-2,Hardware,Low,42.0,6000,synthetic_mapped_to_PdM_comp
