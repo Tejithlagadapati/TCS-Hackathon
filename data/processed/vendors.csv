@@ -1,0 +1,6 @@
+vendor_id,vendor_name,lead_time_mean_days,lead_time_std_days,on_time_rate,min_order_qty
+VND-01,Apex Industrial Bearings,14.0,4.5,0.86,5
+VND-02,SealTech Fluid Systems,9.0,2.0,0.94,4
+VND-03,VoltCore Automation,21.0,7.0,0.78,2
+VND-04,HydroFlow Components,18.0,5.5,0.82,3
+VND-05,General MRO Supply,4.0,1.0,0.98,10

@@ -1,0 +1,19 @@
+part_id,part_name,component,machine_model,unit_cost,vendor_id,ved_class,repair_hours,repair_qty,is_generic
+PRT-101,Bearing 6205-2RS,comp1,model1,85.0,VND-01,V,3.5,1,False
+PRT-102,Spindle Bearing SKF-7206,comp1,model2,240.0,VND-01,V,4.5,1,False
+PRT-103,Servo Bearing NSK-6004,comp1,model3,62.0,VND-01,E,2.5,1,False
+PRT-104,Thrust Bearing FAG-51105,comp1,model4,110.0,VND-01,E,3.0,1,False
+PRT-201,Hydraulic Seal Kit HSK-40,comp2,model1,145.0,VND-02,V,3.0,1,False
+PRT-202,Rotary Shaft Seal 45x62,comp2,model2,55.0,VND-02,V,2.0,1,False
+PRT-203,Viton O-Ring Pack V-12,comp2,model3,28.0,VND-02,D,1.5,1,True
+PRT-204,Pneumatic Valve Seal PVS-8,comp2,model4,48.0,VND-02,E,2.0,1,False
+PRT-301,24V Power Supply PSU-240,comp3,model1,310.0,VND-03,V,2.5,1,False
+PRT-302,VFD Drive Module 5.5kW,comp3,model2,890.0,VND-03,V,5.0,1,False
+PRT-303,Contactor Relay 40A,comp3,model3,75.0,VND-03,E,1.5,1,True
+PRT-304,PLC I/O Module DI-16,comp3,model4,420.0,VND-03,V,3.5,1,False
+PRT-401,Coolant Pump Impeller CPI-80,comp4,model1,195.0,VND-04,V,4.0,1,False
+PRT-402,Pressure Relief Valve PRV-120,comp4,model2,265.0,VND-04,V,3.0,1,False
+PRT-403,Gearbox Coupling Jaw-95,comp4,model3,130.0,VND-04,E,3.0,1,False
+PRT-404,Drive Belt HTD-5M-850,comp4,model4,36.0,VND-04,D,1.5,1,True
+PRT-501,Panel Air Filter PAF-10,,,18.0,VND-05,D,0.5,1,True
+PRT-502,Sight Glass Indicator SG-15,,,24.0,VND-05,D,0.5,1,True

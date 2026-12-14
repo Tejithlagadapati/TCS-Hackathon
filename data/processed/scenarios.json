@@ -1,0 +1,55 @@
+[
+  {
+    "id": "SCN-01",
+    "description": "Vendor VND-01 lead time doubles (+14 days) on Bearing 6205-2RS",
+    "part_id": "PRT-101",
+    "asset_id": null,
+    "overrides": {
+      "vendors": {
+        "VND-01": {
+          "lead_time_mean_days": 28.0
+        }
+      }
+    }
+  },
+  {
+    "id": "SCN-02",
+    "description": "Production surge (135% load) on L1_Machining over next 4 weeks",
+    "part_id": null,
+    "asset_id": null,
+    "overrides": {
+      "production_schedule": {
+        "L1_Machining": {
+          "load_pct": 135.0
+        }
+      }
+    }
+  },
+  {
+    "id": "SCN-03",
+    "description": "Emergency inventory write-off on Hydraulic Seal Kit (on_hand=0)",
+    "part_id": "PRT-201",
+    "asset_id": null,
+    "overrides": {
+      "inventory": {
+        "PRT-201": {
+          "on_hand": 0,
+          "reserved_qty": 0
+        }
+      }
+    }
+  },
+  {
+    "id": "SCN-04",
+    "description": "Asset 5 criticality escalated to A during peak shift",
+    "part_id": null,
+    "asset_id": 5,
+    "overrides": {
+      "assets": {
+        "5": {
+          "criticality": "A"
+        }
+      }
+    }
+  }
+]

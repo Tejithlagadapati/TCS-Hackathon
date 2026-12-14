@@ -1,0 +1,401 @@
+note_id,asset_id,date,text
+NOTE-0001,56,2015-09-11,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0002,18,2015-09-12,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0003,18,2015-09-12,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0004,44,2015-09-12,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0005,44,2015-09-12,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0006,49,2015-09-12,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0007,49,2015-09-12,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0008,50,2015-09-12,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0009,54,2015-09-12,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0010,60,2015-09-12,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0011,60,2015-09-12,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0012,85,2015-09-12,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0013,85,2015-09-12,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0014,98,2015-09-12,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0015,98,2015-09-12,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0016,14,2015-09-13,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0017,17,2015-09-13,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0018,28,2015-09-13,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0019,33,2015-09-13,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0020,34,2015-09-13,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0021,39,2015-09-13,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0022,39,2015-09-13,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0023,51,2015-09-13,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0024,58,2015-09-13,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0025,65,2015-09-13,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0026,67,2015-09-13,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0027,83,2015-09-13,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0028,93,2015-09-13,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0029,4,2015-09-14,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0030,4,2015-09-14,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0031,16,2015-09-14,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0032,16,2015-09-14,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0033,24,2015-09-14,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0034,38,2015-09-14,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0035,41,2015-09-14,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0036,41,2015-09-14,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0037,68,2015-09-14,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0038,68,2015-09-14,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0039,73,2015-09-14,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0040,79,2015-09-14,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0041,81,2015-09-14,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0042,91,2015-09-14,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0043,9,2015-09-15,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0044,9,2015-09-15,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0045,76,2015-09-15,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0046,76,2015-09-15,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0047,96,2015-09-15,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0048,99,2015-09-15,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0049,99,2015-09-15,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0050,10,2015-09-16,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0051,10,2015-09-16,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0052,20,2015-09-16,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0053,25,2015-09-16,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0054,25,2015-09-16,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0055,37,2015-09-16,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0056,37,2015-09-16,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0057,40,2015-09-16,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0058,40,2015-09-16,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0059,52,2015-09-16,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0060,66,2015-09-16,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0061,88,2015-09-16,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0062,1,2015-09-17,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0063,11,2015-09-17,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0064,15,2015-09-17,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0065,59,2015-09-17,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0066,64,2015-09-17,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0067,64,2015-09-17,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0068,84,2015-09-17,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0069,90,2015-09-17,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0070,92,2015-09-17,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0071,95,2015-09-17,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0072,95,2015-09-17,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0073,8,2015-09-18,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0074,26,2015-09-18,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0075,35,2015-09-18,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0076,35,2015-09-18,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0077,42,2015-09-18,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0078,42,2015-09-18,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0079,43,2015-09-18,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0080,55,2015-09-18,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0081,78,2015-09-18,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0082,3,2015-09-19,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0083,3,2015-09-19,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0084,6,2015-09-19,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0085,12,2015-09-19,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0086,22,2015-09-19,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0087,31,2015-09-19,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0088,36,2015-09-19,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0089,45,2015-09-19,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0090,75,2015-09-19,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0091,21,2015-09-20,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0092,46,2015-09-20,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0093,57,2015-09-20,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0094,72,2015-09-20,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0095,86,2015-09-20,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0096,89,2015-09-20,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0097,94,2015-09-20,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0098,94,2015-09-20,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0099,5,2015-09-21,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0100,5,2015-09-21,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0101,7,2015-09-21,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0102,7,2015-09-21,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0103,30,2015-09-21,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0104,47,2015-09-21,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0105,97,2015-09-21,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0106,27,2015-09-22,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0107,27,2015-09-22,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0108,32,2015-09-22,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0109,32,2015-09-22,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0110,13,2015-09-23,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0111,13,2015-09-23,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0112,48,2015-09-23,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0113,71,2015-09-23,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0114,71,2015-09-23,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0115,77,2015-09-23,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0116,87,2015-09-24,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0117,19,2015-09-25,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0118,61,2015-09-25,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0119,62,2015-09-25,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0120,70,2015-09-25,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0121,80,2015-09-25,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0122,80,2015-09-25,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0123,82,2015-09-25,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0124,100,2015-09-25,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0125,56,2015-09-26,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0126,56,2015-09-26,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0127,44,2015-09-27,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0128,50,2015-09-27,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0129,54,2015-09-27,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0130,54,2015-09-27,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0131,60,2015-09-27,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0132,98,2015-09-27,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0133,98,2015-09-27,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0134,14,2015-09-28,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0135,14,2015-09-28,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0136,28,2015-09-28,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0137,33,2015-09-28,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0138,34,2015-09-28,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0139,51,2015-09-28,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0140,58,2015-09-28,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0141,58,2015-09-28,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0142,65,2015-09-28,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0143,67,2015-09-28,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0144,83,2015-09-28,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0145,93,2015-09-28,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0146,4,2015-09-29,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0147,24,2015-09-29,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0148,29,2015-09-29,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0149,38,2015-09-29,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0150,41,2015-09-29,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0151,41,2015-09-29,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0152,68,2015-09-29,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0153,73,2015-09-29,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0154,79,2015-09-29,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0155,81,2015-09-29,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0156,91,2015-09-29,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0157,91,2015-09-29,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0158,9,2015-09-30,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0159,76,2015-09-30,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0160,76,2015-09-30,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0161,96,2015-09-30,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0162,99,2015-09-30,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0163,10,2015-10-01,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0164,20,2015-10-01,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0165,25,2015-10-01,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0166,37,2015-10-01,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0167,37,2015-10-01,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0168,52,2015-10-01,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0169,66,2015-10-01,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0170,66,2015-10-01,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0171,88,2015-10-01,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0172,88,2015-10-01,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0173,1,2015-10-02,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0174,1,2015-10-02,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0175,11,2015-10-02,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0176,15,2015-10-02,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0177,23,2015-10-02,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0178,23,2015-10-02,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0179,59,2015-10-02,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0180,59,2015-10-02,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0181,69,2015-10-02,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0182,84,2015-10-02,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0183,84,2015-10-02,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0184,90,2015-10-02,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0185,92,2015-10-02,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0186,95,2015-10-02,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0187,95,2015-10-02,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0188,8,2015-10-03,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0189,26,2015-10-03,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0190,35,2015-10-03,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0191,42,2015-10-03,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0192,42,2015-10-03,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0193,43,2015-10-03,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0194,78,2015-10-03,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0195,3,2015-10-04,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0196,12,2015-10-04,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0197,22,2015-10-04,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0198,36,2015-10-04,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0199,36,2015-10-04,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0200,75,2015-10-04,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0201,21,2015-10-05,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0202,21,2015-10-05,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0203,46,2015-10-05,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0204,46,2015-10-05,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0205,57,2015-10-05,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0206,74,2015-10-05,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0207,86,2015-10-05,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0208,94,2015-10-05,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0209,5,2015-10-06,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0210,5,2015-10-06,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0211,7,2015-10-06,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0212,30,2015-10-06,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0213,30,2015-10-06,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0214,47,2015-10-06,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0215,97,2015-10-06,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0216,27,2015-10-07,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0217,32,2015-10-07,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0218,13,2015-10-08,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0219,48,2015-10-08,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0220,48,2015-10-08,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0221,71,2015-10-08,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0222,77,2015-10-08,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0223,87,2015-10-09,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0224,19,2015-10-10,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0225,19,2015-10-10,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0226,53,2015-10-10,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0227,61,2015-10-10,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0228,62,2015-10-10,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0229,62,2015-10-10,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0230,63,2015-10-10,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0231,70,2015-10-10,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0232,80,2015-10-10,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0233,80,2015-10-10,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0234,82,2015-10-10,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0235,82,2015-10-10,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0236,100,2015-10-10,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0237,100,2015-10-10,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0238,56,2015-10-11,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0239,18,2015-10-12,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0240,44,2015-10-12,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0241,49,2015-10-12,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0242,50,2015-10-12,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0243,50,2015-10-12,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0244,54,2015-10-12,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0245,60,2015-10-12,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0246,85,2015-10-12,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0247,98,2015-10-12,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0248,14,2015-10-13,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0249,28,2015-10-13,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0250,33,2015-10-13,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0251,39,2015-10-13,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0252,39,2015-10-13,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0253,51,2015-10-13,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0254,58,2015-10-13,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0255,65,2015-10-13,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0256,67,2015-10-13,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0257,83,2015-10-13,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0258,93,2015-10-13,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0259,4,2015-10-14,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0260,16,2015-10-14,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0261,24,2015-10-14,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0262,29,2015-10-14,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0263,29,2015-10-14,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0264,38,2015-10-14,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0265,38,2015-10-14,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0266,68,2015-10-14,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0267,68,2015-10-14,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0268,73,2015-10-14,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0269,73,2015-10-14,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0270,79,2015-10-14,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0271,81,2015-10-14,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0272,81,2015-10-14,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0273,91,2015-10-14,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0274,2,2015-10-15,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0275,9,2015-10-15,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0276,9,2015-10-15,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0277,76,2015-10-15,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0278,96,2015-10-15,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0279,99,2015-10-15,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0280,10,2015-10-16,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0281,10,2015-10-16,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0282,20,2015-10-16,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0283,52,2015-10-16,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0284,66,2015-10-16,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0285,66,2015-10-16,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0286,88,2015-10-16,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0287,88,2015-10-16,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0288,1,2015-10-17,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0289,1,2015-10-17,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0290,11,2015-10-17,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0291,23,2015-10-17,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0292,59,2015-10-17,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0293,59,2015-10-17,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0294,64,2015-10-17,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0295,69,2015-10-17,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0296,84,2015-10-17,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0297,90,2015-10-17,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0298,95,2015-10-17,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0299,95,2015-10-17,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0300,8,2015-10-18,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0301,26,2015-10-18,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0302,26,2015-10-18,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0303,42,2015-10-18,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0304,43,2015-10-18,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0305,55,2015-10-18,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0306,55,2015-10-18,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0307,78,2015-10-18,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0308,3,2015-10-19,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0309,3,2015-10-19,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0310,12,2015-10-19,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0311,12,2015-10-19,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0312,22,2015-10-19,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0313,31,2015-10-19,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0314,36,2015-10-19,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0315,45,2015-10-19,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0316,75,2015-10-19,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0317,21,2015-10-20,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0318,46,2015-10-20,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0319,46,2015-10-20,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0320,57,2015-10-20,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0321,72,2015-10-20,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0322,72,2015-10-20,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0323,74,2015-10-20,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0324,86,2015-10-20,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0325,94,2015-10-20,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0326,5,2015-10-21,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0327,7,2015-10-21,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0328,7,2015-10-21,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0329,30,2015-10-21,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0330,47,2015-10-21,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0331,47,2015-10-21,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0332,97,2015-10-21,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0333,97,2015-10-21,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0334,27,2015-10-22,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0335,27,2015-10-22,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0336,13,2015-10-23,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0337,48,2015-10-23,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0338,71,2015-10-23,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0339,77,2015-10-23,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0340,87,2015-10-24,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0341,19,2015-10-25,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0342,53,2015-10-25,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0343,61,2015-10-25,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0344,61,2015-10-25,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0345,62,2015-10-25,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0346,62,2015-10-25,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0347,63,2015-10-25,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0348,63,2015-10-25,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0349,70,2015-10-25,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0350,100,2015-10-25,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0351,56,2015-10-26,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0352,18,2015-10-27,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0353,44,2015-10-27,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0354,54,2015-10-27,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0355,54,2015-10-27,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0356,60,2015-10-27,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0357,98,2015-10-27,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0358,14,2015-10-28,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0359,17,2015-10-28,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0360,17,2015-10-28,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0361,28,2015-10-28,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0362,34,2015-10-28,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0363,51,2015-10-28,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0364,58,2015-10-28,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0365,58,2015-10-28,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0366,65,2015-10-28,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0367,67,2015-10-28,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0368,83,2015-10-28,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0369,83,2015-10-28,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0370,4,2015-10-29,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0371,4,2015-10-29,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0372,16,2015-10-29,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0373,24,2015-10-29,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0374,29,2015-10-29,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0375,38,2015-10-29,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0376,41,2015-10-29,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0377,41,2015-10-29,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0378,68,2015-10-29,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0379,73,2015-10-29,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0380,73,2015-10-29,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0381,79,2015-10-29,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0382,81,2015-10-29,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0383,91,2015-10-29,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0384,2,2015-10-30,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0385,2,2015-10-30,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Preventive.
+NOTE-0386,9,2015-10-30,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0387,76,2015-10-30,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0388,96,2015-10-30,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0389,99,2015-10-30,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0390,10,2015-10-31,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0391,10,2015-10-31,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0392,20,2015-10-31,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Breakdown repair.
+NOTE-0393,25,2015-10-31,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Breakdown repair.
+NOTE-0394,25,2015-10-31,Control/voltage fault tripped breaker; replaced comp3 module and verified bus. Preventive.
+NOTE-0395,40,2015-10-31,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.
+NOTE-0396,52,2015-10-31,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Breakdown repair.
+NOTE-0397,52,2015-10-31,Pump/transmission flow oscillation; replaced comp4 unit and checked alignment. Breakdown repair.
+NOTE-0398,66,2015-10-31,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0399,88,2015-10-31,Bearing noise/vibration spike noted on inspection; replaced comp1 assembly. Preventive.
+NOTE-0400,88,2015-10-31,Seal weep and pressure drop observed; swapped comp2 seal kit and pressure-tested. Preventive.

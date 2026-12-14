@@ -1,0 +1,14 @@
+{
+  "source": "azure_pdm",
+  "generated_tables": [
+    "consumption_monthly",
+    "inventory",
+    "notes",
+    "part_aliases",
+    "part_asset_map",
+    "parts",
+    "production_schedule",
+    "vendors"
+  ],
+  "generated_at": "2026-12-14T08:09:32.411483+00:00"
+}
